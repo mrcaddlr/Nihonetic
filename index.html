@@ -375,7 +375,7 @@
         let run = "";
         const flush = () => { if (run) { result += kanaToNihonetic(run); run = ""; } };
         for (const ch of Array.from(text)) {
-          if (/[\u3040-\u30ffーっ]/.test(ch)) run += ch;
+          if (/[\u3040-\u30ffーっ\s]/.test(ch)) run += ch;
           else { flush(); result += ch; }
         }
         flush();
