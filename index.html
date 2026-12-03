@@ -388,60 +388,80 @@
       return devoice ? maybeDevoice(result) : result;
     }
 
-    let kuroshiroInstance = null;
-    let kuroshiroPromise = null;
-    const scriptPromises = new Map();
+    let kanjiWorker = null;
+    let kanjiWorkerPromise = null;
+    let workerRequestId = 0;
+    const workerRequests = new Map();
     let converterRevision = 0;
 
-    function loadExternalScript(url) {
-      if (scriptPromises.has(url)) return scriptPromises.get(url);
-      const promise = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = url;
-        script.async = true;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Could not load the Japanese reading library."));
-        document.head.appendChild(script);
-      });
-      scriptPromises.set(url, promise);
-      return promise;
-    }
-
-    async function ensureKanjiEngine() {
-      if (kuroshiroInstance) return kuroshiroInstance;
-      if (kuroshiroPromise) return kuroshiroPromise;
-      $("kanji-status").textContent = "Loading Japanese kanji dictionary… this may take a moment the first time.";
-      kuroshiroPromise = (async () => {
-        await Promise.all([
-          loadExternalScript("https://cdn.jsdelivr.net/npm/kuroshiro@1.2.1/dist/kuroshiro.min.js"),
-          loadExternalScript("https://cdn.jsdelivr.net/npm/kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js")
-        ]);
-        if (!window.Kuroshiro || !window.KuromojiAnalyzer) {
-          throw new Error("The Japanese reading library did not initialize correctly.");
+    async function ensureKanjiWorker() {
+      if (kanjiWorker) return kanjiWorker;
+      if (kanjiWorkerPromise) return kanjiWorkerPromise;
+      $("kanji-status").textContent = "Preparing background kanji engine and dictionary cache…";
+      kanjiWorkerPromise = (async () => {
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+          try {
+            await navigator.serviceWorker.register("./sw.js");
+            await navigator.serviceWorker.ready;
+            if (!navigator.serviceWorker.controller) {
+              await Promise.race([
+                new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })),
+                new Promise((resolve) => setTimeout(resolve, 1800))
+              ]);
+            }
+          } catch (_) {
+            // Conversion can still run if persistent browser caching is unavailable.
+          }
         }
-        const instance = new window.Kuroshiro();
-        await instance.init(new window.KuromojiAnalyzer({
-          dictPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/"
-        }));
-        kuroshiroInstance = instance;
-        $("kanji-status").textContent = "Kanji reading engine ready.";
-        return instance;
+        const worker = new Worker("./kanji-worker.js");
+        worker.onmessage = (event) => {
+          const message = event.data || {};
+          const request = workerRequests.get(message.id);
+          if (!request) return;
+          if (message.type === "line") request.onLine(message.index, message.text);
+          if (message.type === "done") {
+            workerRequests.delete(message.id);
+            request.resolve();
+            $("kanji-status").textContent = "Kanji reading engine ready. Dictionary files are cached when browser storage is available.";
+          }
+          if (message.type === "error") {
+            workerRequests.delete(message.id);
+            request.reject(new Error(message.error || "Kanji conversion failed."));
+            $("kanji-status").textContent = "Kanji conversion failed. Check your connection and try again.";
+          }
+        };
+        worker.onerror = () => {
+          for (const request of workerRequests.values()) request.reject(new Error("The background kanji worker stopped unexpectedly."));
+          workerRequests.clear();
+          kanjiWorker = null;
+          kanjiWorkerPromise = null;
+        };
+        kanjiWorker = worker;
+        return worker;
       })().catch((error) => {
-        kuroshiroPromise = null;
-        $("kanji-status").textContent = "Kanji support could not load. Check your connection and try again.";
+        kanjiWorkerPromise = null;
+        $("kanji-status").textContent = "Kanji support could not start. Check your connection and try again.";
         throw error;
       });
-      return kuroshiroPromise;
+      return kanjiWorkerPromise;
+    }
+
+    function convertKanjiLines(lines, onLine = () => {}) {
+      return ensureKanjiWorker().then((worker) => new Promise((resolve, reject) => {
+        const id = ++workerRequestId;
+        workerRequests.set(id, { resolve, reject, onLine });
+        worker.postMessage({ type: "convert", id, lines });
+      }));
     }
 
     const kanjiPattern = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
     async function convertJapaneseText(text, devoice) {
-      if (kanjiPattern.test(text)) {
-        const engine = await ensureKanjiEngine();
-        const hiragana = await engine.convert(text, { to: "hiragana", mode: "normal" });
-        return convertText(hiragana, "kana", devoice);
-      }
-      return convertText(text, "auto", devoice);
+      if (!kanjiPattern.test(text)) return convertText(text, "auto", devoice);
+      let converted = text;
+      await convertKanjiLines([text], (_index, hiragana) => {
+        converted = convertText(hiragana, "kana", devoice);
+      });
+      return converted;
     }
 
     async function updateConverter() {
@@ -543,7 +563,7 @@
       // Start downloading the kanji dictionary while the user browses results,
       // rather than making them wait after selecting a track.
       if (japaneseRecords.some((record) => kanjiPattern.test(record.syncedLyrics || record.plainLyrics || ""))) {
-        ensureKanjiEngine().catch(() => {});
+        ensureKanjiWorker().catch(() => {});
       }
       japaneseRecords.forEach((record) => {
         const button = document.createElement("button");
@@ -584,19 +604,39 @@
       }
     });
 
-    async function convertLyrics(lyrics) {
-      let readableLyrics = lyrics;
-      if (kanjiPattern.test(lyrics)) {
-        showSearchStatus("Preparing Japanese reading…");
-        const engine = await ensureKanjiEngine();
-        // Tokenize the lyric document once, not once per line.
-        readableLyrics = await engine.convert(lyrics, { to: "hiragana", mode: "normal" });
+    async function convertLyrics(lyrics, onProgress = () => {}) {
+      const lines = lyrics.replace(/\r\n?/g, "\n").split("\n");
+      const converted = new Array(lines.length);
+      const kanjiLines = [];
+      const kanjiIndexes = [];
+      const timestampPattern = /^(\s*(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/;
+
+      lines.forEach((line, index) => {
+        const match = line.match(timestampPattern);
+        const prefix = match ? match[1] : "";
+        const content = match ? match[2] : line;
+        if (kanjiPattern.test(content)) {
+          converted[index] = null;
+          kanjiIndexes.push(index);
+          kanjiLines.push(content);
+        } else {
+          converted[index] = prefix + convertText(content, "auto", false);
+        }
+      });
+
+      const renderPartial = () => converted.map((line, index) => line === null ? lines[index] : line).join("\n");
+      onProgress(renderPartial());
+      if (kanjiLines.length) {
+        showSearchStatus("Reading kanji in the background…");
+        await convertKanjiLines(kanjiLines, (workerIndex, hiragana) => {
+          const lineIndex = kanjiIndexes[workerIndex];
+          const match = lines[lineIndex].match(timestampPattern);
+          const prefix = match ? match[1] : "";
+          converted[lineIndex] = prefix + convertText(hiragana, "kana", false);
+          onProgress(renderPartial());
+        });
       }
-      return readableLyrics.split("\n").map((line) => {
-        const match = line.match(/^(\s*(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/);
-        if (match) return match[1] + convertText(match[2], "auto", false);
-        return convertText(line, "auto", false);
-      }).join("\n");
+      return renderPartial();
     }
 
     const lyricCacheKey = "nihonetic-lyrics-v1-";
@@ -619,8 +659,9 @@
             activeLyrics = cachedLyrics;
           } else {
             $("lyrics-output").textContent = "Converting lyrics…";
-            const lines = lyrics.replace(/\r\n?/g, "\n").split("\n");
-            activeLyrics = await convertLyrics(lines.join("\n"));
+            activeLyrics = await convertLyrics(lyrics, (partial) => {
+              $("lyrics-output").textContent = partial;
+            });
             try { sessionStorage.setItem(cacheKey, activeLyrics); } catch (_) {}
           }
           $("lyrics-output").textContent = activeLyrics;
