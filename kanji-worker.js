@@ -165,7 +165,12 @@ function tokenReading(token) {
 }
 
 function readAsHiragana(source) {
-  if (readingCache.has(source)) return readingCache.get(source);
+  if (readingCache.has(source)) {
+    const cached = readingCache.get(source);
+    readingCache.delete(source);
+    readingCache.set(source, cached);
+    return cached;
+  }
 
   const tokens = tokenizer.tokenize(source);
   let result = "";
@@ -180,10 +185,15 @@ function readAsHiragana(source) {
       start = source.indexOf(surface, cursor);
     }
 
-    // Preserve the original text if token offsets cannot be reconciled.
+    // Never advance through text we could not locate: doing so can silently
+    // drop or duplicate characters when a tokenizer offset is unexpected.
+    if (start < 0) {
+      result += source.slice(cursor);
+      cursor = source.length;
+      break;
+    }
     if (start < cursor) {
       result += surface;
-      cursor += surface.length;
       continue;
     }
 
@@ -204,7 +214,7 @@ function readAsHiragana(source) {
 }
 
 async function processMessage(message) {
-  const activeTokenizer = await getTokenizer();
+  await getTokenizer();
   const lines = Array.isArray(message.lines) ? message.lines : [];
 
   for (let index = 0; index < lines.length; index++) {
