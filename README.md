@@ -1,34 +1,172 @@
 # Nihonetic
 
-A lightweight, browser-based converter for the Nihonetic 1.0 pronunciation-first romanization system.
+A pronunciation-first Japanese romanization system and browser-based converter.
 
 **Live app:** https://mrcaddlr.github.io/Nihonetic/
 
-## Features
+## Website
 
-- Convert hiragana, katakana, and common Hepburn-style romaji directly in the browser.
-- Convert kanji readings with the Kuromoji Japanese morphological tokenizer in a dedicated module worker.
-- Convert mixed kanji/kana lyric lines progressively without blocking the page.
-- Download the Japanese dictionary on demand and cache its compressed files in browser Cache Storage for later visits.
-- Search Japanese songs through LRCLIB and convert plain or synchronized lyrics.
-- Copy converted text and lyrics.
+The app is organized into three tabs:
 
-## Nihonetic 1.0 rules
+- **Translator** — convert hiragana, katakana, and standard romaji. Kanji readings are estimated with Kuromoji when needed. Optional devoicing marks are available.
+- **Lyrics** — search Japanese tracks through LRCLIB, open a result, and view converted lyrics.
+- **Rulebook** — read the complete Nihonetic 1.0 standard, with worked examples and a guided conversion tutorial.
 
-Nihonetic is pronunciation-first: write the sounds in a predictable way rather than preserving conventional English-style romanization.
+## Nihonetic 1.0: complete rules
 
-1. **Basic vowels:** use `a, e, i, o, u`.
-2. **Long vowels:** use macrons `ā, ē, ī, ō, ū`. Common normalization: `aa → ā`, `ii → ī`, `uu → ū`, `ee → ē`, `oo → ō`, `ou → ō`, and `ei → ē`. These are conventions, and word-specific pronunciation can vary.
-3. **Vowel hiatus:** put a hyphen between adjacent vowel sounds when they belong to separate morae. This prevents readers from treating them as an English-style diphthong: `koi → ko-i`, `aoi → a-o-i`, `akai → aka-i`. The standalone five-vowel sequence is kept distinct: `aeiou → a-e-i-o-u`. Recognized long vowels remain macronized: `kō`, not `ko-u`.
-4. **Moraic N:** write standalone `ん` as `|n|`. The vertical bars are silent markers, not pauses: `しんぶん → shi|n|bun`, `みんな → mi|n|na`, `ほん → ho|n|`, `にほん → niho|n|`.
-5. **Small っ:** double the following consonant: `がっこう → gakkō`, `きって → kitte`, `ちょっと → chotto`, `まっちゃ → matcha`. Use `tch` when the following sound is `ch`.
-6. **Special spellings:** `shi` (し), `chi` (ち), `tsu` (つ), `fu` (ふ), and `ji` (じ/ぢ). The foreign-sound katakana combinations ヴァ/ヴィ/ヴェ/ヴォ are `va/vi/ve/vo`. In modern standard pronunciation, ず and づ are both `zu`.
-7. **Y-glides:** combine small ゃ/ゅ/ょ with the preceding kana: `kya, shu, cho, ja`, and so on.
-8. **Particles:** grammatical は is `wa`, へ is `e`, and を is `o`. Their ordinary word readings are unchanged. Fixed greetings: `こんにちは → ko|n|nichi wa`, `こんばんは → ko|n|ban wa`.
-9. **Devoicing:** optionally mark likely devoiced `i` and `u` with carons `ǐ` and `ǔ`. This is context-dependent and the converter's output is an estimate.
-10. **Pronunciation scope:** Japanese R is a quick tongue tap. Nihonetic does not encode pitch accent.
+Nihonetic is pronunciation-first. It aims to make the sound structure of Japanese easier to read consistently. It uses familiar Latin letters, macrons for long vowels, hyphens for separate adjacent vowel sounds, and vertical bars around the standalone nasal marker `|n|`.
 
-Kana and romaji are converted directly. Kanji requires a reading engine and context; automatic readings are best-effort and may need correction.
+### 1. Basic vowels
+
+Use the five vowels `a, i, u, e, o`. Keep their values stable and do not add English-style extra letters. Each vowel represents a Japanese vowel sound.
+
+Examples:
+
+- `あ → a`
+- `い → i`
+- `う → u`
+- `え → e`
+- `お → o`
+- `あいうえお → a-i-u-e-o`
+
+### 2. Long vowels
+
+Write a long vowel with a macron: `ā, ē, ī, ō, ū`. The standard input normalizations are:
+
+| Input | Nihonetic |
+|---|---|
+| `aa` | `ā` |
+| `ii` | `ī` |
+| `uu` | `ū` |
+| `ee` | `ē` |
+| `oo` | `ō` |
+| `ou` | `ō` |
+| `ei` | `ē` |
+
+Examples: `とうきょう → tōkyō`, `せんせい → se|n|sē`, `がっこう → gakkō`.
+
+These are Nihonetic's standard conventions. Actual pronunciation and historical spelling can vary by word; the converter follows the listed normalization.
+
+### 3. Separate adjacent vowels (hiatus)
+
+When two neighboring vowel sounds belong to separate morae, put a hyphen between them. This prevents them from being read as one English-style diphthong.
+
+- `こい → ko-i`
+- `あおい → a-o-i`
+- `あかい → aka-i` (do not split consonant-vowel units into `a-ka-i`)
+- `こう → kō` (recognized long vowel, not `ko-u`)
+
+A standalone string made only of three or more basic vowels is written with a hyphen between every vowel: `aeio → a-e-i-o`, `aeiou → a-e-i-o-u`. This prevents an internal `ei` or `ou` from being treated as a long vowel when the whole input is simply a vowel sequence.
+
+### 4. Moraic N
+
+The kana `ん` is represented with the marker `|n|` in the established Nihonetic examples. The vertical bars are silent boundary markers, not pauses or glottal stops.
+
+Examples: `しんぶん → shi|n|bun`, `みんな → mi|n|na`, `かんい → ka|n|i`, `しんよう → shi|n|yō`, `ほん → ho|n|`, `にほん → niho|n|`.
+
+When entering ambiguous romaji, an apostrophe can clarify the boundary (for example, `kan'i`); Nihonetic output uses bars: `ka|n|i`.
+
+### 5. Small っ and doubled consonants
+
+Small `っ` marks a brief consonant hold. Double the first consonant of the following sound; do not pronounce it as a separate “tsu”.
+
+- `がっこう → gakkō`
+- `きって → kitte`
+- `ちょっと → chotto`
+- `まっちゃ → matcha` (`ch` becomes `tch`)
+- `ざっし → zasshi`
+- `いっしょ → issho`
+
+### 6. Special consonant spellings
+
+Use these fixed spellings:
+
+| Kana | Write |
+|---|---|
+| し | `shi` |
+| ち | `chi` |
+| つ | `tsu` |
+| ふ | `fu` |
+| じ / ぢ | `ji` |
+| ず / づ | `zu` |
+
+Modern standard Japanese generally merges the pronunciations represented by じ/ぢ and ず/づ. Foreign-sound katakana combinations include `ヴァ/ヴィ/ヴェ/ヴォ → va/vi/ve/vo`, `ファ/フィ/フェ/フォ → fa/fi/fe/fo`, and `ティ → ti`.
+
+The Japanese R is a brief tongue tap, not the English R.
+
+### 7. Yōon and combined sounds
+
+A large kana followed by small `ゃ, ゅ, or ょ` forms one contracted sound. Write it as one unit without a hyphen:
+
+- `きゃ / きゅ / きょ → kya / kyu / kyo`
+- `しゃ / しゅ / しょ → sha / shu / sho`
+- `ちゃ / ちゅ / ちょ → cha / chu / cho`
+- `じゃ / じゅ / じょ → ja / ju / jo`
+
+Other rows follow the same pattern: `nya, hya, mya, rya, gya, bya, pya`, and their u/o forms.
+
+### 8. Particles
+
+When used grammatically as particles:
+
+- `は → wa` (topic)
+- `へ → e` (direction)
+- `を → o` (object)
+
+Inside ordinary words, use their normal readings: `は = ha`, `へ = he`, `を = o`.
+
+Examples: `わたしはねこ → watashi wa neko`, `こんにちは → ko|n|nichi wa`, `こんばんは → ko|n|ban wa`.
+
+Kana-only input can be ambiguous; spaces or context may be needed to identify particles correctly.
+
+### 9. Devoiced vowels (optional)
+
+Japanese `i` and `u` can be devoiced in some environments. Optionally mark likely devoiced vowels with carons: `ǐ` and `ǔ`.
+
+Examples from the heuristic marker: `すき → sǔkǐ`, `です → desǔ`.
+
+Devoicing varies by speaker, speed, and context. The converter's marker is an estimate, not a guarantee. Turn it off when a simpler spelling is preferred.
+
+### 10. Spacing, punctuation, and capitalization
+
+- Preserve spaces that are present in the input.
+- Preserve Japanese and Western punctuation; punctuation is not pronounced.
+- Output is lowercase by default.
+- Use actual macron characters: `ā ē ī ō ū`.
+- Use hyphens only to separate adjacent vowel sounds.
+- The bars in `|n|` are silent notation, not punctuation.
+
+### 11. Kanji and reading limits
+
+Kana has a direct mapping. Kanji can have multiple readings depending on the word, grammar, and context. The website uses Kuromoji to estimate a reading, converts that reading to hiragana, and then applies Nihonetic rules.
+
+Check names, uncommon words, poetry, lyrics, wordplay, dialect, and unusual spacing manually. A dictionary-based engine may select a plausible reading that is not the intended one.
+
+### 12. Guided conversion tutorial
+
+Use this order when converting unfamiliar text:
+
+1. **Find the reading.** If the text contains kanji, determine its intended kana reading first. Example: 学校 → がっこう.
+2. **Combine contracted kana.** Read small ゃ/ゅ/ょ together with the preceding kana: ちょ is `cho`.
+3. **Apply consonant spellings.** Use `shi, chi, tsu, fu, ji` where appropriate.
+4. **Mark moraic N.** Apply `|n|` to the standalone nasal mora.
+5. **Handle small っ.** Double the following consonant: `がっこう → gakkō`.
+6. **Resolve vowel length.** Convert recognized long sequences such as `ou → ō` and `ei → ē`.
+7. **Separate vowel sounds.** Use hyphens for separate adjacent vowels: `こい → ko-i`.
+8. **Check grammar.** Change は/へ/を only when they are particles.
+9. **Optionally mark devoicing.** Use `ǐ/ǔ` as an estimate, not a certainty.
+
+Worked examples:
+
+- `がっこう → gakkō`: ga + doubled k + ō.
+- `こい → ko-i`: two separate vowel sounds.
+- `せんせい → se|n|sē`: se + moraic N + long ē.
+- `こんにちは → ko|n|nichi wa`: moraic N plus the fixed greeting spelling.
+- `あおい → a-o-i`: each vowel is a separate sound.
+
+### Scope
+
+Nihonetic represents segmental sounds and selected timing distinctions. It does not encode pitch accent, tone of voice, emotion, or every phonetic variation.
 
 ## Run locally
 
@@ -59,16 +197,9 @@ API documentation: https://lrclib.net/docs
 
 ## Conversion notes
 
-- Kana is converted directly using Nihonetic's own mapping rules.
+- Kana is converted directly using Nihonetic's mapping rules.
 - Kanji readings are generated by Kuromoji's Japanese tokenizer in `kanji-worker.js`; the worker returns readings as hiragana, then Nihonetic converts them to its romanization.
 - Dictionary files are loaded only when kanji is encountered. They are cached separately from converted lyric text.
 - Repeated lyric readings are cached in memory while the page is open, and converted tracks are cached in session storage for the current tab session.
-- Common names, uncommon readings, dialect, wordplay, and ambiguous phrases may still need correction. Japanese text often omits spaces, and a dictionary tokenizer cannot infer every intended reading from context.
-- The standalone moraic `ん` marker is written `|n|`; separate adjacent vowel sounds are divided by hyphens (for example, `koi → ko-i`).
-- Long-vowel normalization and vowel-hiatus hyphens follow the complete Nihonetic 1.0 rules above.
-- Devoicing is optional and heuristic; it is an estimate, not a guarantee of a speaker's pronunciation.
-- Particles such as `は` and `へ` depend on grammar. The kanji tokenizer identifies many particle uses, while kana-only text uses a lightweight direct converter and may require manual correction in ambiguous cases.
-
-## Project
-
-Nihonetic 1.0 — https://github.com/mrcaddlr/Nihonetic
+- Common names, uncommon readings, dialect, wordplay, and ambiguous phrases may still need correction.
+- Devoicing is optional and heuristic.
