@@ -13,6 +13,23 @@ A lightweight, browser-based converter for the Nihonetic 1.0 pronunciation-first
 - Search Japanese songs through LRCLIB and convert plain or synchronized lyrics.
 - Copy converted text and lyrics.
 
+## Nihonetic 1.0 rules
+
+Nihonetic is pronunciation-first: write the sounds in a predictable way rather than preserving conventional English-style romanization.
+
+1. **Basic vowels:** use `a, e, i, o, u`.
+2. **Long vowels:** use macrons `ā, ē, ī, ō, ū`. Common normalization: `aa → ā`, `ii → ī`, `uu → ū`, `ee → ē`, `oo → ō`, `ou → ō`, and `ei → ē`. These are conventions, and word-specific pronunciation can vary.
+3. **Vowel hiatus:** put a hyphen between adjacent vowel sounds when they belong to separate morae. This prevents readers from treating them as an English-style diphthong: `koi → ko-i`, `aoi → a-o-i`, `akai → a-ka-i`. Recognized long vowels remain macronized: `kō`, not `ko-u`.
+4. **Moraic N:** write standalone `ん` as `|n|`. The vertical bars are silent markers, not pauses: `しんぶん → shi|n|bun`, `みんな → mi|n|na`, `ほん → ho|n|`, `にほん → niho|n|`.
+5. **Small っ:** double the following consonant: `がっこう → gakkō`, `きって → kitte`, `ちょっと → chotto`, `まっちゃ → matcha`. Use `tch` when the following sound is `ch`.
+6. **Special spellings:** `shi` (し), `chi` (ち), `tsu` (つ), `fu` (ふ), and `ji` (じ/ぢ). In modern standard pronunciation, ず and づ are both `zu`.
+7. **Y-glides:** combine small ゃ/ゅ/ょ with the preceding kana: `kya, shu, cho, ja`, and so on.
+8. **Particles:** grammatical は is `wa`, へ is `e`, and を is `o`. Their ordinary word readings are unchanged. Fixed greetings: `こんにちは → ko|n|nichi wa`, `こんばんは → ko|n|ban wa`.
+9. **Devoicing:** optionally mark likely devoiced `i` and `u` with carons `ǐ` and `ǔ`. This is context-dependent and the converter's output is an estimate.
+10. **Pronunciation scope:** Japanese R is a quick tongue tap. Nihonetic does not encode pitch accent.
+
+Kana and romaji are converted directly. Kanji requires a reading engine and context; automatic readings are best-effort and may need correction.
+
 ## Run locally
 
 No build tools or package manager are required. Serve the repository with a local static HTTP server or use GitHub Pages. Opening the page as `file://` is not recommended because browser module workers and cross-origin dictionary requests require a normal web origin.
@@ -47,8 +64,8 @@ API documentation: https://lrclib.net/docs
 - Dictionary files are loaded only when kanji is encountered. They are cached separately from converted lyric text.
 - Repeated lyric readings are cached in memory while the page is open, and converted tracks are cached in session storage for the current tab session.
 - Common names, uncommon readings, dialect, wordplay, and ambiguous phrases may still need correction. Japanese text often omits spaces, and a dictionary tokenizer cannot infer every intended reading from context.
-- The standalone moraic `ん` marker is written `|n|`.
-- Long-vowel normalization follows the Nihonetic 1.0 conventions, including common `ou → ō` and `ei → ē` sequences.
+- The standalone moraic `ん` marker is written `|n|`; separate adjacent vowel sounds are divided by hyphens (for example, `koi → ko-i`).
+- Long-vowel normalization and vowel-hiatus hyphens follow the complete Nihonetic 1.0 rules above.
 - Devoicing is optional and heuristic; it is an estimate, not a guarantee of a speaker's pronunciation.
 - Particles such as `は` and `へ` depend on grammar. The kanji tokenizer identifies many particle uses, while kana-only text uses a lightweight direct converter and may require manual correction in ambiguous cases.
 
