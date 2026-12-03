@@ -34,7 +34,7 @@ No build tools, package manager, or server-side runtime are required.
 
 Song search uses the public LRCLIB API:
 
-- Search: `GET https://lrclib.net/api/v2/search?q=...`
+- Search: `GET https://lrclib.net/api/search?q=...` (returns lyrics text so the app can filter for Japanese-language results)
 - Fetch a selected record: `GET https://lrclib.net/api/get/{id}`
 
 The app requests lightweight search results first, then fetches lyrics only after a user selects a track. It sends an `X-User-Agent` client identifier and spaces requests to be considerate of LRCLIB's rate limits.
