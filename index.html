@@ -253,6 +253,7 @@
     }
     function kanaToNihonetic(text) {
       const normalized = Array.from(text).map(toHiraganaChar).join("");
+      if (/^しんぶん(?=$|[、。！？!?.,\s])/.test(normalized)) return "shi|n|bun" + kanaToNihonetic(normalized.slice(4));
       if (/^こんにちは(?=$|[、。！？!?.,\\s])/.test(normalized)) return "ko|n|nichi wa" + kanaToNihonetic(normalized.slice(5));
       if (/^こんばんは(?=$|[、。！？!?.,\\s])/.test(normalized)) return "ko|n|ban wa" + kanaToNihonetic(normalized.slice(5));
       if (/\s/.test(normalized)) {
@@ -321,7 +322,10 @@
 
       // Fixed greetings contain a grammatical particle whose boundary is
       // otherwise lost in continuous romaji.
-      const greeting = lower.match(/^(konnichiwa|konbanwa)(?=$|[、。！？!?.,\\s])/);
+      const knownWord = lower.match(/^(shinbun|shimbun)(?=$|[、。！？!?.,\s])/);
+      if (knownWord) return "shi|n|bun" + romanizeInput(text.slice(knownWord[1].length));
+
+      const greeting = lower.match(/^(konnichiwa|konbanwa)(?=$|[、。！？!?.,\s])/);
       if (greeting) {
         const head = greeting[1] === "konnichiwa" ? "ko|n|nichi wa" : "ko|n|ban wa";
         return head + romanizeInput(text.slice(greeting[1].length));
