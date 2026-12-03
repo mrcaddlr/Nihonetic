@@ -16,4 +16,39 @@ for (let index = 0; index < scripts.length; index++) {
   new Function(scripts[index][1]);
 }
 
+const coreStart = html.indexOf("const VOWEL_LONG =");
+const coreEnd = html.indexOf("function maybeDevoice", coreStart);
+if (coreStart < 0 || coreEnd < 0) {
+  throw new Error("Could not locate the Nihonetic conversion core.");
+}
+
+const coreSource = html.slice(coreStart, coreEnd);
+const core = new Function(coreSource + "\nreturn { kanaToNihonetic, romanizeInput };")();
+
+const cases = [
+  ["hiragana しんぶん", core.kanaToNihonetic("しんぶん"), "shi|n|bun"],
+  ["hiragana みんな", core.kanaToNihonetic("みんな"), "mi|n|na"],
+  ["hiragana かんい", core.kanaToNihonetic("かんい"), "ka|n|i"],
+  ["hiragana しんよう", core.kanaToNihonetic("しんよう"), "shi|n|yō"],
+  ["hiragana ほん", core.kanaToNihonetic("ほん"), "ho|n|"],
+  ["hiragana にほん", core.kanaToNihonetic("にほん"), "niho|n|"],
+  ["hiragana がっこう", core.kanaToNihonetic("がっこう"), "gakkō"],
+  ["hiragana とうきょう", core.kanaToNihonetic("とうきょう"), "tōkyō"],
+  ["greeting kana", core.kanaToNihonetic("こんにちは"), "ko|n|nichi wa"],
+  ["greeting romaji", core.romanizeInput("konnichiwa"), "ko|n|nichi wa"],
+  ["evening romaji", core.romanizeInput("konbanwa"), "ko|n|ban wa"],
+  ["romaji shinbun", core.romanizeInput("shinbun"), "shi|n|bun"],
+  ["romaji gakkou", core.romanizeInput("gakkou"), "gakkō"],
+  ["romaji matcha", core.romanizeInput("matcha"), "matcha"]
+];
+
+const failures = cases.filter(([name, actual, expected]) => actual !== expected);
+if (failures.length) {
+  for (const [name, actual, expected] of failures) {
+    console.error(name + ": expected " + JSON.stringify(expected) + ", got " + JSON.stringify(actual));
+  }
+  process.exitCode = 1;
+} else {
+  console.log("Passed " + cases.length + " Nihonetic conversion smoke tests.");
+}
 console.log("Validated " + scripts.length + " inline script(s) in index.html.");
