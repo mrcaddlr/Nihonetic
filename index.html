@@ -540,6 +540,11 @@
         return;
       }
       showSearchStatus(japaneseRecords.length + " Japanese-lyrics track" + (japaneseRecords.length === 1 ? "" : "s") + ".");
+      // Start downloading the kanji dictionary while the user browses results,
+      // rather than making them wait after selecting a track.
+      if (japaneseRecords.some((record) => kanjiPattern.test(record.syncedLyrics || record.plainLyrics || ""))) {
+        ensureKanjiEngine().catch(() => {});
+      }
       japaneseRecords.forEach((record) => {
         const button = document.createElement("button");
         button.type = "button";
@@ -582,9 +587,9 @@
     async function convertLyrics(lyrics) {
       let readableLyrics = lyrics;
       if (kanjiPattern.test(lyrics)) {
+        showSearchStatus("Preparing Japanese reading…");
         const engine = await ensureKanjiEngine();
-        // One dictionary pass for the entire lyric file avoids hundreds of
-        // simultaneous Kuromoji conversions on long synchronized lyrics.
+        // Tokenize the lyric document once, not once per line.
         readableLyrics = await engine.convert(lyrics, { to: "hiragana", mode: "normal" });
       }
       return readableLyrics.split("\n").map((line) => {
@@ -594,7 +599,8 @@
       }).join("\n");
     }
 
-        async function loadTrack(id) {
+    const lyricCacheKey = "nihonetic-lyrics-v1-";
+    async function loadTrack(id) {
       showSearchStatus("Loading lyrics…");
       $("song-view").classList.add("hidden");
       try {
@@ -606,8 +612,17 @@
           $("lyrics-output").textContent = "No lyrics are available for this track.";
           activeLyrics = "";
         } else {
-          const lines = lyrics.replace(/\r\n?/g, "\n").split("\n");
-          activeLyrics = await convertLyrics(lines.join("\n"));
+          const cacheKey = lyricCacheKey + id;
+          let cachedLyrics = null;
+          try { cachedLyrics = sessionStorage.getItem(cacheKey); } catch (_) {}
+          if (cachedLyrics !== null) {
+            activeLyrics = cachedLyrics;
+          } else {
+            $("lyrics-output").textContent = "Converting lyrics…";
+            const lines = lyrics.replace(/\r\n?/g, "\n").split("\n");
+            activeLyrics = await convertLyrics(lines.join("\n"));
+            try { sessionStorage.setItem(cacheKey, activeLyrics); } catch (_) {}
+          }
           $("lyrics-output").textContent = activeLyrics;
         }
         $("lrclib-link").href = "https://lrclib.net/api/get/" + encodeURIComponent(id);
