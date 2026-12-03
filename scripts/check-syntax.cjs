@@ -5,7 +5,8 @@ const path = require("node:path");
 
 const htmlPath = path.join(__dirname, "..", "index.html");
 const html = fs.readFileSync(htmlPath, "utf8");
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scriptPattern = new RegExp("<script\\b[^>]*>([\\s\\S]*?)<\\/script>", "gi");
+const scripts = [...html.matchAll(scriptPattern)];
 
 if (scripts.length === 0) {
   throw new Error("index.html does not contain an inline application script.");
