@@ -397,50 +397,99 @@
     async function ensureKanjiWorker() {
       if (kanjiWorker) return kanjiWorker;
       if (kanjiWorkerPromise) return kanjiWorkerPromise;
-      $("kanji-status").textContent = "Preparing background kanji engine and dictionary cache…";
-      kanjiWorkerPromise = (async () => {
-        if ("serviceWorker" in navigator && window.isSecureContext) {
-          try {
-            await navigator.serviceWorker.register("./sw.js");
-            await navigator.serviceWorker.ready;
-            if (!navigator.serviceWorker.controller) {
-              await Promise.race([
-                new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })),
-                new Promise((resolve) => setTimeout(resolve, 1800))
-              ]);
-            }
-          } catch (_) {
-            // Conversion can still run if persistent browser caching is unavailable.
-          }
-        }
+      $("kanji-status").textContent = "Starting kanji worker…";
+
+      // Register caching in the background. Never let service-worker startup
+      // prevent the actual converter from starting.
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      kanjiWorkerPromise = new Promise((resolve, reject) => {
         const worker = new Worker("./kanji-worker.js");
-        worker.onmessage = (event) => {
-          const message = event.data || {};
-          const request = workerRequests.get(message.id);
-          if (!request) return;
-          if (message.type === "line") request.onLine(message.index, message.text);
-          if (message.type === "done") {
-            workerRequests.delete(message.id);
-            request.resolve();
-            $("kanji-status").textContent = "Kanji reading engine ready. Dictionary files are cached when browser storage is available.";
-          }
-          if (message.type === "error") {
-            workerRequests.delete(message.id);
-            request.reject(new Error(message.error || "Kanji conversion failed."));
-            $("kanji-status").textContent = "Kanji conversion failed. Check your connection and try again.";
-          }
-        };
-        worker.onerror = () => {
-          for (const request of workerRequests.values()) request.reject(new Error("The background kanji worker stopped unexpectedly."));
-          workerRequests.clear();
+        let settled = false;
+        const startupTimer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          worker.terminate();
           kanjiWorker = null;
           kanjiWorkerPromise = null;
+          reject(new Error("Kanji worker startup timed out. Check whether jsDelivr is blocked, then reload."));
+        }, 30000);
+
+        const failPending = (error) => {
+          for (const request of workerRequests.values()) {
+            clearTimeout(request.timer);
+            request.reject(error);
+          }
+          workerRequests.clear();
         };
-        kanjiWorker = worker;
-        return worker;
-      })().catch((error) => {
+
+        worker.onmessage = (event) => {
+          const message = event.data || {};
+          if (message.type === "ready") {
+            if (!settled) {
+              settled = true;
+              clearTimeout(startupTimer);
+              kanjiWorker = worker;
+              resolve(worker);
+            }
+            $("kanji-status").textContent = "Kanji engine ready; dictionary loads on first kanji conversion.";
+            return;
+          }
+          if (message.type === "boot-error") {
+            const error = new Error(message.error || "The kanji worker could not load its libraries.");
+            if (!settled) {
+              settled = true;
+              clearTimeout(startupTimer);
+              worker.terminate();
+              kanjiWorker = null;
+              kanjiWorkerPromise = null;
+              reject(error);
+            }
+            $("kanji-status").textContent = error.message;
+            failPending(error);
+            return;
+          }
+          if (message.type === "status") {
+            $("kanji-status").textContent = message.message;
+            showSearchStatus(message.message);
+            return;
+          }
+          const request = workerRequests.get(message.id);
+          if (!request) return;
+          if (message.type === "line") {
+            request.onLine(message.index, message.text);
+          } else if (message.type === "done") {
+            clearTimeout(request.timer);
+            workerRequests.delete(message.id);
+            request.resolve();
+            $("kanji-status").textContent = "Kanji conversion complete. Dictionary cache is available for future visits.";
+          } else if (message.type === "error") {
+            clearTimeout(request.timer);
+            workerRequests.delete(message.id);
+            const error = new Error(message.error || "Kanji conversion failed.");
+            request.reject(error);
+            $("kanji-status").textContent = error.message;
+          }
+        };
+
+        worker.onerror = (event) => {
+          const error = new Error(event.message || "The kanji worker crashed while loading. Check the browser connection and reload.");
+          if (!settled) {
+            settled = true;
+            clearTimeout(startupTimer);
+            reject(error);
+          }
+          failPending(error);
+          worker.terminate();
+          kanjiWorker = null;
+          kanjiWorkerPromise = null;
+          $("kanji-status").textContent = error.message;
+        };
+      }).catch((error) => {
         kanjiWorkerPromise = null;
-        $("kanji-status").textContent = "Kanji support could not start. Check your connection and try again.";
+        $("kanji-status").textContent = error.message || "Kanji support could not start.";
         throw error;
       });
       return kanjiWorkerPromise;
@@ -449,7 +498,11 @@
     function convertKanjiLines(lines, onLine = () => {}) {
       return ensureKanjiWorker().then((worker) => new Promise((resolve, reject) => {
         const id = ++workerRequestId;
-        workerRequests.set(id, { resolve, reject, onLine });
+        const timer = setTimeout(() => {
+          workerRequests.delete(id);
+          reject(new Error("Kanji reading timed out. The dictionary may not have downloaded; check your connection and try again."));
+        }, 180000);
+        workerRequests.set(id, { resolve, reject, onLine, timer });
         worker.postMessage({ type: "convert", id, lines });
       }));
     }
@@ -642,12 +695,14 @@
     const lyricCacheKey = "nihonetic-lyrics-v1-";
     async function loadTrack(id) {
       showSearchStatus("Loading lyrics…");
-      $("song-view").classList.add("hidden");
+      $("song-view").classList.remove("hidden");
+      $("lyrics-output").textContent = "Loading lyrics…";
+      activeLyrics = "";
       try {
         const record = await politeFetch(API + "/get/" + encodeURIComponent(id));
         $("song-title").textContent = record.trackName || "Unknown track";
         $("song-artist").textContent = [record.artistName, record.albumName].filter(Boolean).join(" · ");
-        let lyrics = record.syncedLyrics || record.plainLyrics || "";
+        const lyrics = record.syncedLyrics || record.plainLyrics || "";
         if (record.instrumental || !lyrics) {
           $("lyrics-output").textContent = "No lyrics are available for this track.";
           activeLyrics = "";
@@ -657,20 +712,21 @@
           try { cachedLyrics = sessionStorage.getItem(cacheKey); } catch (_) {}
           if (cachedLyrics !== null) {
             activeLyrics = cachedLyrics;
+            $("lyrics-output").textContent = activeLyrics;
           } else {
-            $("lyrics-output").textContent = "Converting lyrics…";
+            $("lyrics-output").textContent = "Converting kana…";
             activeLyrics = await convertLyrics(lyrics, (partial) => {
               $("lyrics-output").textContent = partial;
             });
             try { sessionStorage.setItem(cacheKey, activeLyrics); } catch (_) {}
+            $("lyrics-output").textContent = activeLyrics;
           }
-          $("lyrics-output").textContent = activeLyrics;
         }
         $("lrclib-link").href = "https://lrclib.net/api/get/" + encodeURIComponent(id);
-        $("song-view").classList.remove("hidden");
         showSearchStatus("Track loaded.");
         $("song-view").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (error) {
+        $("lyrics-output").textContent = "Could not convert these lyrics: " + (error.message || "Unknown error.");
         showSearchStatus(error.message || "Could not load this track.");
       }
     }
