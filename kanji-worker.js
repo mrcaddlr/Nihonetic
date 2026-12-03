@@ -87,7 +87,7 @@ self.fetch = async function (input, init) {
     });
 
     if (cache) {
-      cache.put(url, cacheResponse).catch(() => {});
+      try { await cache.put(url, cacheResponse); } catch (_) {}
     }
 
     reportDictionaryFile(filename, false);
