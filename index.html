@@ -318,6 +318,15 @@
     function romanizeInput(text) {
       let out = "";
       const lower = text.toLowerCase();
+
+      // Fixed greetings contain a grammatical particle whose boundary is
+      // otherwise lost in continuous romaji.
+      const greeting = lower.match(/^(konnichiwa|konbanwa)(?=$|[、。！？!?.,\\s])/);
+      if (greeting) {
+        const head = greeting[1] === "konnichiwa" ? "ko|n|nichi wa" : "ko|n|ban wa";
+        return head + romanizeInput(text.slice(greeting[1].length));
+      }
+
       let i = 0;
       while (i < lower.length) {
         const rest = lower.slice(i);
