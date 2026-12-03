@@ -593,30 +593,22 @@
     }
 
     function maybeDevoice(text) {
-      const parts = text.split(/(\\|n\\||[^a-zāēīōūǔǐǎěǒ]+)/i);
-      let offset = 0;
-      return parts.map((part) => {
-        const partStart = offset;
-        offset += part.length;
-        if (!part || part === "|n|" || !/[a-zāēīōū]/i.test(part)) return part;
-        const chars = Array.from(part);
-        const trailingText = text.slice(partStart + part.length);
-        const phraseFinal = /^[\s、。！？!?.,…]*$/.test(trailingText);
-        for (let i = 0; i < chars.length; i++) {
-          const v = chars[i];
-          if (v !== "i" && v !== "u") continue;
-          const beforeCluster = part.slice(Math.max(0, i - 2), i).toLowerCase();
-          const afterCluster = part.slice(i + 1, i + 3).toLowerCase();
-          const beforeVoiceless = voiceless.has(beforeCluster.slice(-2)) || voiceless.has(beforeCluster.slice(-1));
-          const afterVoiceless = voiceless.has(afterCluster.slice(0, 2)) || voiceless.has(afterCluster.slice(0, 1));
-          // A word-final high vowel is only treated as devoiced at the end
-          // of the phrase, not merely because the next word is separated by a space.
-          if ((beforeVoiceless && afterVoiceless) || (i === chars.length - 1 && beforeVoiceless && phraseFinal)) {
-            chars[i] = v === "i" ? "ǐ" : "ǔ";
-          }
+      const chars = Array.from(text);
+      const isVoiceless = (char) => voiceless.has((char || "").toLowerCase());
+      for (let i = 0; i < chars.length; i++) {
+        const vowel = chars[i];
+        if (vowel !== "i" && vowel !== "u") continue;
+        const previous = chars[i - 1] || "";
+        const next = chars[i + 1] || "";
+        const trailingText = chars.slice(i + 1).join("");
+        const phraseFinal = /^[\\s、。！？!?.,…]*$/.test(trailingText);
+        const betweenVoiceless = isVoiceless(previous) && isVoiceless(next);
+        const finalAfterVoiceless = phraseFinal && isVoiceless(previous);
+        if (betweenVoiceless || finalAfterVoiceless) {
+          chars[i] = vowel === "i" ? "ǐ" : "ǔ";
         }
-        return chars.join("");
-      }).join("");
+      }
+      return chars.join("");
     }
 
     function convertText(text, mode, devoice) {
