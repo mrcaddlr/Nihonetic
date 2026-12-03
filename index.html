@@ -479,9 +479,9 @@
       return ch;
     }
     function normalizeLongVowels(text) {
-      // Preserve the conventional five-vowel sequence as five distinct
-      // sounds. Otherwise its "ei" and "ou" portions look like long vowels.
-      if (/^[aeiou]{5}$/i.test(text) && new Set(text.toLowerCase()).size === 5) {
+      // A standalone sequence of three or more vowels represents separate
+      // vowel sounds, not embedded long-vowel spellings such as "ei" or "ou".
+      if (/^[aeiou]{3,}$/i.test(text)) {
         return Array.from(text.toLowerCase()).join("-");
       }
       const longVowels = text.replace(/aa|ii|uu|ee|oo|ou|ei/g, (match) => VOWEL_LONG[match] || match);
