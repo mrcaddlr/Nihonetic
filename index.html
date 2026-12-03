@@ -537,7 +537,7 @@
       let converted = text;
       await convertKanjiLines([text], (_index, hiragana) => {
         converted = convertText(hiragana, "kana", devoice);
-      });
+      }, "converter");
       return converted;
     }
 
