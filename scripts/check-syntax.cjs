@@ -49,7 +49,7 @@ const cases = [
   ["romaji matcha", core.romanizeInput("matcha"), "matcha"],
   ["devoice konnichiwa", core.maybeDevoice(core.romanizeInput("konnichiwa")), "ko|n|nichi wa"],
   ["devoice desu at phrase end", core.maybeDevoice("desu"), "desǔ"],
-  ["devoice suki", core.maybeDevoice("suki"), "sukǐ"],
+  ["devoice suki", core.maybeDevoice("suki"), "sǔkǐ"],
   ["do not devoice before next word", core.maybeDevoice("nichi wa"), "nichi wa"]
 ];
 
