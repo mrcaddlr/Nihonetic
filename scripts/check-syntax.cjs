@@ -17,13 +17,13 @@ for (let index = 0; index < scripts.length; index++) {
 }
 
 const coreStart = html.indexOf("const VOWEL_LONG =");
-const coreEnd = html.indexOf("function maybeDevoice", coreStart);
+const coreEnd = html.indexOf("function convertText", coreStart);
 if (coreStart < 0 || coreEnd < 0) {
   throw new Error("Could not locate the Nihonetic conversion core.");
 }
 
 const coreSource = html.slice(coreStart, coreEnd);
-const core = new Function(coreSource + "\nreturn { kanaToNihonetic, romanizeInput };")();
+const core = new Function(coreSource + "\nreturn { kanaToNihonetic, romanizeInput, maybeDevoice };")();
 
 const cases = [
   ["hiragana しんぶん", core.kanaToNihonetic("しんぶん"), "shi|n|bun"],
@@ -46,7 +46,11 @@ const cases = [
   ["romaji koi", core.romanizeInput("koi"), "ko-i"],
   ["romaji aoi", core.romanizeInput("aoi"), "a-o-i"],
   ["romaji ai", core.romanizeInput("ai"), "a-i"],
-  ["romaji matcha", core.romanizeInput("matcha"), "matcha"]
+  ["romaji matcha", core.romanizeInput("matcha"), "matcha"],
+  ["devoice konnichiwa", core.maybeDevoice(core.romanizeInput("konnichiwa")), "ko|n|nichi wa"],
+  ["devoice desu at phrase end", core.maybeDevoice("desu"), "desǔ"],
+  ["devoice suki", core.maybeDevoice("suki"), "sukǐ"],
+  ["do not devoice before next word", core.maybeDevoice("nichi wa"), "nichi wa"]
 ];
 
 const failures = cases.filter(([name, actual, expected]) => actual !== expected);
