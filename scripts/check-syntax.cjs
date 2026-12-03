@@ -68,6 +68,7 @@ const cases = [
   // Vowels, hiatus, and long vowels.
   ["hiragana vowel row", core.kanaToNihonetic("あいうえお"), "a-i-u-e-o"],
   ["standalone vowel sequence", core.romanizeInput("aeiou"), "a-e-i-o-u"],
+  ["four-vowel standalone sequence", core.romanizeInput("aeio"), "a-e-i-o"],
   ["uppercase standalone vowel sequence", core.romanizeInput("AEIOU"), "a-e-i-o-u"],
   ["kana standalone vowel sequence", core.kanaToNihonetic("あえいおう"), "a-e-i-o-u"],
   ["romaji hiatus koi", core.romanizeInput("koi"), "ko-i"],
