@@ -21,6 +21,7 @@ const DICTIONARY_FILES = new Set([
 let tokenizerPromise = null;
 let tokenizer = null;
 let messageQueue = Promise.resolve();
+const cancelledIds = new Set();
 const readingCache = new Map();
 const reportedFiles = new Set();
 const nativeFetch = self.fetch.bind(self);
@@ -218,6 +219,12 @@ async function processMessage(message) {
   const lines = Array.isArray(message.lines) ? message.lines : [];
 
   for (let index = 0; index < lines.length; index++) {
+    if (cancelledIds.has(message.id)) {
+      cancelledIds.delete(message.id);
+      self.postMessage({ type: "cancelled", id: message.id });
+      return;
+    }
+
     const hiragana = readAsHiragana(String(lines[index] || ""));
     self.postMessage({ type: "line", id: message.id, index, text: hiragana });
 
@@ -234,6 +241,11 @@ self.postMessage({ type: "ready" });
 
 self.onmessage = (event) => {
   const message = event.data || {};
+
+  if (message.type === "cancel") {
+    cancelledIds.add(message.id);
+    return;
+  }
 
   if (message.type === "warmup") {
     getTokenizer()
