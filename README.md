@@ -19,10 +19,10 @@ Nihonetic is pronunciation-first: write the sounds in a predictable way rather t
 
 1. **Basic vowels:** use `a, e, i, o, u`.
 2. **Long vowels:** use macrons `ā, ē, ī, ō, ū`. Common normalization: `aa → ā`, `ii → ī`, `uu → ū`, `ee → ē`, `oo → ō`, `ou → ō`, and `ei → ē`. These are conventions, and word-specific pronunciation can vary.
-3. **Vowel hiatus:** put a hyphen between adjacent vowel sounds when they belong to separate morae. This prevents readers from treating them as an English-style diphthong: `koi → ko-i`, `aoi → a-o-i`, `akai → aka-i`. Recognized long vowels remain macronized: `kō`, not `ko-u`.
+3. **Vowel hiatus:** put a hyphen between adjacent vowel sounds when they belong to separate morae. This prevents readers from treating them as an English-style diphthong: `koi → ko-i`, `aoi → a-o-i`, `akai → aka-i`. The standalone five-vowel sequence is kept distinct: `aeiou → a-e-i-o-u`. Recognized long vowels remain macronized: `kō`, not `ko-u`.
 4. **Moraic N:** write standalone `ん` as `|n|`. The vertical bars are silent markers, not pauses: `しんぶん → shi|n|bun`, `みんな → mi|n|na`, `ほん → ho|n|`, `にほん → niho|n|`.
 5. **Small っ:** double the following consonant: `がっこう → gakkō`, `きって → kitte`, `ちょっと → chotto`, `まっちゃ → matcha`. Use `tch` when the following sound is `ch`.
-6. **Special spellings:** `shi` (し), `chi` (ち), `tsu` (つ), `fu` (ふ), and `ji` (じ/ぢ). In modern standard pronunciation, ず and づ are both `zu`.
+6. **Special spellings:** `shi` (し), `chi` (ち), `tsu` (つ), `fu` (ふ), and `ji` (じ/ぢ). The foreign-sound katakana combinations ヴァ/ヴィ/ヴェ/ヴォ are `va/vi/ve/vo`. In modern standard pronunciation, ず and づ are both `zu`.
 7. **Y-glides:** combine small ゃ/ゅ/ょ with the preceding kana: `kya, shu, cho, ja`, and so on.
 8. **Particles:** grammatical は is `wa`, へ is `e`, and を is `o`. Their ordinary word readings are unchanged. Fixed greetings: `こんにちは → ko|n|nichi wa`, `こんばんは → ko|n|ban wa`.
 9. **Devoicing:** optionally mark likely devoiced `i` and `u` with carons `ǐ` and `ǔ`. This is context-dependent and the converter's output is an estimate.
