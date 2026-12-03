@@ -569,7 +569,7 @@
       showSearchStatus("Searching LRCLIB…");
       $("search-button").disabled = true;
       try {
-        const url = API + "/v2/search?q=" + encodeURIComponent(query);
+        const url = API + "/search?q=" + encodeURIComponent(query);
         const records = await politeFetch(url);
         renderResults(Array.isArray(records) ? records : []);
       } catch (error) {
