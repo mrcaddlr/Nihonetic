@@ -16,7 +16,7 @@
       fetch(checkUrl.href, { cache: "no-store", headers: { "Cache-Control": "no-cache" } })
         .then((response) => response.text())
         .then((page) => {
-          const match = page.match(/<meta\\s+name=["']nihonetic-build["']\\s+content=["']([^"']+)["']/i);
+          const match = page.match(/<meta\s+name=["']nihonetic-build["']\s+content=["']([^"']+)["']/i);
           if (!match || match[1] === currentBuild) return;
           const freshUrl = new URL(location.href);
           freshUrl.searchParams.set("v", match[1]);
@@ -486,8 +486,8 @@
     function kanaToNihonetic(text) {
       const normalized = Array.from(text).map(toHiraganaChar).join("");
       if (/^しんぶん(?=$|[、。！？!?.,\s])/.test(normalized)) return "shi|n|bun" + kanaToNihonetic(normalized.slice(4));
-      if (/^こんにちは(?=$|[、。！？!?.,\\s])/.test(normalized)) return "ko|n|nichi wa" + kanaToNihonetic(normalized.slice(5));
-      if (/^こんばんは(?=$|[、。！？!?.,\\s])/.test(normalized)) return "ko|n|ban wa" + kanaToNihonetic(normalized.slice(5));
+      if (/^こんにちは(?=$|[、。！？!?.,\s])/.test(normalized)) return "ko|n|nichi wa" + kanaToNihonetic(normalized.slice(5));
+      if (/^こんばんは(?=$|[、。！？!?.,\s])/.test(normalized)) return "ko|n|ban wa" + kanaToNihonetic(normalized.slice(5));
       if (/\s/.test(normalized)) {
         return normalized.split(/(\s+)/).map((part) => {
           if (/^\s+$/.test(part)) return part;
@@ -601,7 +601,7 @@
         if (!part || part === "|n|" || !/[a-zāēīōū]/i.test(part)) return part;
         const chars = Array.from(part);
         const trailingText = text.slice(partStart + part.length);
-        const phraseFinal = /^[\\s、。！？!?.,…]*$/.test(trailingText);
+        const phraseFinal = /^[\s、。！？!?.,…]*$/.test(trailingText);
         for (let i = 0; i < chars.length; i++) {
           const v = chars[i];
           if (v !== "i" && v !== "u") continue;
