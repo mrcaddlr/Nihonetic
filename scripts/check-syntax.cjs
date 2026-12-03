@@ -104,6 +104,7 @@ const cases = [
   ["nyu digraph", core.romanizeInput("nyu"), "nyu"],
   ["nna spelling", core.romanizeInput("anna"), "a|n|na"],
   ["pre-marked moraic N", core.romanizeInput("shi|n|bun"), "shi|n|bun"],
+  ["canonical output is idempotent", core.convertText("shi|n|bun", "romaji", false), "shi|n|bun"],
   ["kana moraic N", core.kanaToNihonetic("しんよう"), "shi|n|yō"],
   ["kana moraic N before vowel", core.kanaToNihonetic("かんい"), "ka|n|i"],
   ["terminal moraic N", core.kanaToNihonetic("ほん"), "ho|n|"],
