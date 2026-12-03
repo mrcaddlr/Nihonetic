@@ -177,6 +177,8 @@ function readAsHiragana(source) {
   const tokens = tokenizer.tokenize(source);
   let result = "";
   let cursor = 0;
+  let previousToken = null;
+  const isPunctuation = (token) => token.pos === "記号" || /^[、。！？!?.,:;…・「」『』（）()［］\[\]{}]+$/.test(String(token.surface_form || ""));
 
   for (const token of tokens) {
     const surface = String(token.surface_form || "");
@@ -199,9 +201,16 @@ function readAsHiragana(source) {
       continue;
     }
 
-    result += source.slice(cursor, start);
+    const gap = source.slice(cursor, start);
+    result += gap;
+    // Japanese does not normally use spaces, but Nihonetic does: preserve
+    // explicit gaps and add a word boundary between Kuromoji tokens.
+    if (!gap && previousToken && !isPunctuation(previousToken) && !isPunctuation(token)) {
+      result += " ";
+    }
     result += tokenReading(token);
     cursor = start + surface.length;
+    previousToken = token;
   }
 
   result += source.slice(cursor);
