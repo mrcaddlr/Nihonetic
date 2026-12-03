@@ -253,8 +253,8 @@
     }
     function kanaToNihonetic(text) {
       const normalized = Array.from(text).map(toHiraganaChar).join("");
-      if (normalized === "こんにちは") return "ko|n|nichi wa";
-      if (normalized === "こんばんは") return "ko|n|ban wa";
+      if (/^こんにちは(?=$|[、。！？!?.,\\s])/.test(normalized)) return "ko|n|nichi wa" + kanaToNihonetic(normalized.slice(5));
+      if (/^こんばんは(?=$|[、。！？!?.,\\s])/.test(normalized)) return "ko|n|ban wa" + kanaToNihonetic(normalized.slice(5));
       if (/\s/.test(normalized)) {
         return normalized.split(/(\s+)/).map((part) => {
           if (/^\s+$/.test(part)) return part;
@@ -399,14 +399,10 @@
       if (kanjiWorkerPromise) return kanjiWorkerPromise;
       $("kanji-status").textContent = "Starting kanji worker…";
 
-      // Register caching in the background. Never let service-worker startup
-      // prevent the actual converter from starting.
-      if ("serviceWorker" in navigator && window.isSecureContext) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-
+      // The worker owns dictionary caching, so startup does not depend on a
+      // service-worker registration race.
       kanjiWorkerPromise = new Promise((resolve, reject) => {
-        const worker = new Worker("./kanji-worker.js");
+        const worker = new Worker("./kanji-worker.js", { type: "module" });
         let settled = false;
         const startupTimer = setTimeout(() => {
           if (settled) return;
@@ -453,7 +449,13 @@
           }
           if (message.type === "status") {
             $("kanji-status").textContent = message.message;
-            showSearchStatus(message.message);
+            if (!$("panel-songs").hidden) showSearchStatus(message.message);
+            return;
+          }
+          if (message.type === "warmup-error") {
+            const error = new Error(message.error || "Japanese dictionary initialization failed.");
+            $("kanji-status").textContent = error.message;
+            if (!$("panel-songs").hidden) showSearchStatus(error.message);
             return;
           }
           const request = workerRequests.get(message.id);
@@ -526,7 +528,7 @@
       if (!source) {
         output.textContent = "Your Nihonetic text will appear here.";
         output.classList.add("empty");
-        $("kanji-status").textContent = "Kanji support loads only when needed.";
+        $("kanji-status").textContent = "Kana and romaji use the instant local converter.";
         return;
       }
       if (hasKanji) {
@@ -596,10 +598,11 @@
       return mins + ":" + secs;
     }
     function showSearchStatus(message) { $("search-status").textContent = message; }
-    const japaneseTextPattern = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+    const japaneseKanaPattern = /[\u3040-\u30ff]/;
     function hasJapaneseLyrics(record) {
       const lyrics = [record.syncedLyrics, record.plainLyrics].filter(Boolean).join("\n");
-      return japaneseTextPattern.test(lyrics);
+      // CJK ideographs alone would also admit Chinese-only lyrics.
+      return japaneseKanaPattern.test(lyrics);
     }
 
     function renderResults(records) {
@@ -616,7 +619,11 @@
       // Start downloading the kanji dictionary while the user browses results,
       // rather than making them wait after selecting a track.
       if (japaneseRecords.some((record) => kanjiPattern.test(record.syncedLyrics || record.plainLyrics || ""))) {
-        ensureKanjiWorker().catch(() => {});
+        ensureKanjiWorker()
+          .then((worker) => worker.postMessage({ type: "warmup" }))
+          .catch((error) => {
+            $("kanji-status").textContent = error.message || "Kanji support could not start.";
+          });
       }
       japaneseRecords.forEach((record) => {
         const button = document.createElement("button");
@@ -692,14 +699,17 @@
       return renderPartial();
     }
 
-    const lyricCacheKey = "nihonetic-lyrics-v1-";
+    const lyricCacheKey = "nihonetic-lyrics-v2-";
+    let activeTrackRequest = 0;
     async function loadTrack(id) {
+      const requestId = ++activeTrackRequest;
       showSearchStatus("Loading lyrics…");
       $("song-view").classList.remove("hidden");
       $("lyrics-output").textContent = "Loading lyrics…";
       activeLyrics = "";
       try {
         const record = await politeFetch(API + "/get/" + encodeURIComponent(id));
+        if (requestId !== activeTrackRequest) return;
         $("song-title").textContent = record.trackName || "Unknown track";
         $("song-artist").textContent = [record.artistName, record.albumName].filter(Boolean).join(" · ");
         const lyrics = record.syncedLyrics || record.plainLyrics || "";
@@ -716,8 +726,9 @@
           } else {
             $("lyrics-output").textContent = "Converting kana…";
             activeLyrics = await convertLyrics(lyrics, (partial) => {
-              $("lyrics-output").textContent = partial;
+              if (requestId === activeTrackRequest) $("lyrics-output").textContent = partial;
             });
+            if (requestId !== activeTrackRequest) return;
             try { sessionStorage.setItem(cacheKey, activeLyrics); } catch (_) {}
             $("lyrics-output").textContent = activeLyrics;
           }
@@ -726,6 +737,7 @@
         showSearchStatus("Track loaded.");
         $("song-view").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (error) {
+        if (requestId !== activeTrackRequest) return;
         $("lyrics-output").textContent = "Could not convert these lyrics: " + (error.message || "Unknown error.");
         showSearchStatus(error.message || "Could not load this track.");
       }
