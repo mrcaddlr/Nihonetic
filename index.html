@@ -398,20 +398,25 @@
     }
 
     function maybeDevoice(text) {
-      const parts = text.split(/(\|n\||[^a-zāēīōūǔǐǎěǒ]+)/i);
+      const parts = text.split(/(\\|n\\||[^a-zāēīōūǔǐǎěǒ]+)/i);
+      let offset = 0;
       return parts.map((part) => {
+        const partStart = offset;
+        offset += part.length;
         if (!part || part === "|n|" || !/[a-zāēīōū]/i.test(part)) return part;
         const chars = Array.from(part);
+        const trailingText = text.slice(partStart + part.length);
+        const phraseFinal = /^[\\s、。！？!?.,…]*$/.test(trailingText);
         for (let i = 0; i < chars.length; i++) {
           const v = chars[i];
           if (v !== "i" && v !== "u") continue;
-          const before = (chars[i - 1] || "").toLowerCase();
-          const after = (chars[i + 1] || "").toLowerCase();
           const beforeCluster = part.slice(Math.max(0, i - 2), i).toLowerCase();
           const afterCluster = part.slice(i + 1, i + 3).toLowerCase();
-          const beforeVoiceless = voiceless.has(before) || voiceless.has(beforeCluster.slice(-2)) || voiceless.has(beforeCluster.slice(-1));
-          const afterVoiceless = voiceless.has(after) || voiceless.has(afterCluster.slice(0, 2)) || voiceless.has(afterCluster.slice(0, 1));
-          if ((beforeVoiceless && afterVoiceless) || (i === chars.length - 1 && beforeVoiceless)) {
+          const beforeVoiceless = voiceless.has(beforeCluster.slice(-2)) || voiceless.has(beforeCluster.slice(-1));
+          const afterVoiceless = voiceless.has(afterCluster.slice(0, 2)) || voiceless.has(afterCluster.slice(0, 1));
+          // A word-final high vowel is only treated as devoiced at the end
+          // of the phrase, not merely because the next word is separated by a space.
+          if ((beforeVoiceless && afterVoiceless) || (i === chars.length - 1 && beforeVoiceless && phraseFinal)) {
             chars[i] = v === "i" ? "ǐ" : "ǔ";
           }
         }
@@ -784,7 +789,7 @@
       return renderPartial();
     }
 
-    const lyricCacheKey = "nihonetic-lyrics-v4-";
+    const lyricCacheKey = "nihonetic-lyrics-v5-";
     let activeTrackRequest = 0;
     async function loadTrack(id) {
       const requestId = ++activeTrackRequest;
