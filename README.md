@@ -7,6 +7,7 @@ A lightweight, browser-based converter for the Nihonetic 1.0 romanization system
 ## Features
 
 - Convert hiragana and katakana into Nihonetic.
+- Read kanji in mixed Japanese text with a browser-loaded Kuromoji dictionary, then convert the reading into Nihonetic.
 - Convert common Hepburn-style romaji into Nihonetic.
 - Mark standalone moraic `ん` as `|n|`.
 - Convert long vowels to macrons.
@@ -20,14 +21,14 @@ No build tools, package manager, or server-side runtime are required.
 
 1. Clone the repository.
 2. Open `index.html` in a modern browser.
-3. For song search, use a browser with internet access so the app can call LRCLIB.
+3. For kanji support, allow the browser to load Kuroshiro, Kuromoji, and its dictionary from jsDelivr the first time kanji is converted.
+4. For song search, use a browser with internet access so the app can call LRCLIB.
 
 ## Deploy with GitHub Pages
 
 1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the `main` branch and `/(root)`.
-4. Save. GitHub Pages will publish the site.
+2. Under **Build and deployment**, choose **GitHub Actions** as the source.
+3. The workflow in `.github/workflows/deploy.yml` publishes the repository root on every push to `main`; you can also run it manually from the Actions tab.
 
 ## LRCLIB
 
@@ -45,7 +46,7 @@ API documentation: https://lrclib.net/docs
 ## Conversion notes
 
 - Kana is converted directly where possible.
-- Kanji are preserved because their readings depend on context; convert kanji to kana first for a complete result.
+- Kanji readings are resolved with Kuroshiro and Kuromoji. The engine loads only when kanji is detected, then converts the resulting hiragana through the Nihonetic rules. Names, unusual readings, and context-sensitive phrases may still need correction.
 - The standalone `ん` marker is written `|n|`.
 - Long-vowel normalization follows the Nihonetic 1.0 conventions, including common `ou → ō` and `ei → ē` sequences.
 - Devoicing is optional and heuristic. It is an estimate, not a guarantee of how a particular speaker pronounces a word.
