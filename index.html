@@ -92,6 +92,12 @@
     .source a:hover { text-decoration: underline; }
     footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--muted); font-size: 10px; display: flex; justify-content: space-between; gap: 20px; }
     footer a { color: var(--accent); text-decoration: none; }
+    .rules { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .rules summary { cursor: pointer; padding: 14px 16px; color: var(--accent-dark); font-size: 12px; font-weight: 750; }
+    .rules-content { padding: 0 17px 17px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .rules-content h3 { margin: 16px 0 4px; color: var(--ink); font-size: 12px; }
+    .rules-content p { margin: 0; }
+    .rules-content code { color: var(--accent-dark); background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
     .hidden { display: none !important; }
     @media (max-width: 720px) {
       .shell { width: min(100% - 28px, 560px); }
@@ -161,10 +167,38 @@
           <button class="chip" data-example="がっこう">がっこう</button>
           <button class="chip" data-example="とうきょう">とうきょう</button>
           <button class="chip" data-example="こんにちは">こんにちは</button>
+          <button class="chip" data-example="こい">こい → ko-i</button>
+          <button class="chip" data-example="あおい">あおい → a-o-i</button>
           <button class="chip" data-example="konnichiwa">konnichiwa</button>
         </div>
         <p class="note">Kana and romaji convert instantly. For kanji, Nihonetic loads a Japanese reading engine and converts the detected reading to Nihonetic. Kanji can have multiple readings, so context-based readings are best-effort. Devoicing is context-dependent; the optional marker is an estimate.</p>
         <p class="note" id="kanji-status" aria-live="polite">Kanji support loads only when needed.</p>
+
+        <details class="rules">
+          <summary>Complete Nihonetic 1.0 rules</summary>
+          <div class="rules-content">
+            <h3>1. Vowels</h3>
+            <p>Use the five basic vowels: <code>a, e, i, o, u</code>. Keep each vowel sound clear and consistent.</p>
+            <h3>2. Long vowels</h3>
+            <p>Write a long vowel with a macron: <code>ā, ē, ī, ō, ū</code>. Common input sequences are <code>aa → ā</code>, <code>ii → ī</code>, <code>uu → ū</code>, <code>ee → ē</code>, <code>oo → ō</code>, <code>ou → ō</code>, and <code>ei → ē</code>. These are standard conventions; actual pronunciation can vary by word.</p>
+            <h3>3. Separate adjacent vowels</h3>
+            <p>When two vowel sounds belong to separate morae, put a hyphen between them so they are not read as one English-style diphthong. For example: <code>こい → ko-i</code>, <code>あおい → a-o-i</code>, <code>あかい → a-ka-i</code>. A recognized long vowel stays macronized: <code>こう → kō</code>, not <code>ko-u</code>.</p>
+            <h3>4. Moraic N</h3>
+            <p>Write standalone <code>ん</code> as <code>|n|</code>. The bars show that it is its own mora and are silent; they do not indicate a pause. Examples: <code>しんぶん → shi|n|bun</code>, <code>みんな → mi|n|na</code>, <code>ほん → ho|n|</code>, <code>にほん → niho|n|</code>.</p>
+            <h3>5. Small っ and doubled consonants</h3>
+            <p>Small <code>っ</code> doubles the first consonant of the following sound. Examples: <code>がっこう → gakkō</code>, <code>きって → kitte</code>, <code>ちょっと → chotto</code>, <code>まっちゃ → matcha</code>. For a following <code>ch</code> sound, use <code>tch</code>.</p>
+            <h3>6. Special consonant spellings</h3>
+            <p>Use <code>shi</code> for し, <code>chi</code> for ち, <code>tsu</code> for つ, <code>fu</code> for ふ, and <code>ji</code> for じ/ぢ. In modern standard pronunciation, ず/づ are both written <code>zu</code>.</p>
+            <h3>7. Yōon and combined sounds</h3>
+            <p>Write contracted sounds as one combined form: <code>きゃ kya</code>, <code>しゅ shu</code>, <code>ちょ cho</code>, <code>じゃ ja</code>, and so on.</p>
+            <h3>8. Particles</h3>
+            <p>When used as grammatical particles, は is <code>wa</code>, へ is <code>e</code>, and を is <code>o</code>. Inside ordinary words, use their normal readings. Examples: <code>こんにちは → ko|n|nichi wa</code>, <code>こんばんは → ko|n|ban wa</code>.</p>
+            <h3>9. Devoiced vowels</h3>
+            <p>Optionally mark likely devoiced <code>i</code> and <code>u</code> with carons: <code>ǐ</code> and <code>ǔ</code>. Devoicing depends on context and speaker, so the converter's marker is only an estimate.</p>
+            <h3>10. Pronunciation and scope</h3>
+            <p>The Japanese R is a brief tongue tap. Nihonetic represents segmental pronunciation, not pitch accent. Kana and standard romaji can be converted directly. Kanji readings depend on context, so automatic readings are best-effort and may need correction.</p>
+          </div>
+        </details>
       </section>
 
       <section class="panel" id="panel-songs" role="tabpanel" aria-labelledby="tab-songs" hidden>
@@ -249,7 +283,10 @@
       return ch;
     }
     function normalizeLongVowels(text) {
-      return text.replace(/aa|ii|uu|ee|oo|ou|ei/g, (match) => VOWEL_LONG[match] || match);
+      const longVowels = text.replace(/aa|ii|uu|ee|oo|ou|ei/g, (match) => VOWEL_LONG[match] || match);
+      // Adjacent vowels that are not a recognized long-vowel sequence are
+      // separate morae. Hyphens prevent English-style diphthong readings.
+      return longVowels.replace(/([aeiouāēīōū])(?=[aeiouāēīōū])/g, "$1-");
     }
     function kanaToNihonetic(text) {
       const normalized = Array.from(text).map(toHiraganaChar).join("");
@@ -747,7 +784,7 @@
       return renderPartial();
     }
 
-    const lyricCacheKey = "nihonetic-lyrics-v3-";
+    const lyricCacheKey = "nihonetic-lyrics-v4-";
     let activeTrackRequest = 0;
     async function loadTrack(id) {
       const requestId = ++activeTrackRequest;
