@@ -3,7 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f8f5">
+  <meta name="theme-color" content="#f5f1e8">
+  <meta name="nihonetic-build" content="2026-12-03-japan-refresh-1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>
+    (() => {
+      const currentBuild = "2026-12-03-japan-refresh-1";
+      const checkUrl = new URL(location.href);
+      checkUrl.searchParams.set("__version_check", String(Date.now()));
+      fetch(checkUrl.href, { cache: "no-store", headers: { "Cache-Control": "no-cache" } })
+        .then((response) => response.text())
+        .then((page) => {
+          const match = page.match(/<meta\\s+name=["']nihonetic-build["']\\s+content=["']([^"']+)["']/i);
+          if (!match || match[1] === currentBuild) return;
+          const freshUrl = new URL(location.href);
+          freshUrl.searchParams.set("v", match[1]);
+          freshUrl.searchParams.delete("__version_check");
+          location.replace(freshUrl.href);
+        })
+        .catch(() => {});
+    })();
+  </script>
   <meta name="description" content="Convert Japanese kana and romaji into Nihonetic, or find Japanese songs with lyrics from LRCLIB.">
   <title>Nihonetic — Japanese, made readable</title>
   <style>
