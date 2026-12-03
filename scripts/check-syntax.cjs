@@ -34,11 +34,18 @@ const cases = [
   ["hiragana にほん", core.kanaToNihonetic("にほん"), "niho|n|"],
   ["hiragana がっこう", core.kanaToNihonetic("がっこう"), "gakkō"],
   ["hiragana とうきょう", core.kanaToNihonetic("とうきょう"), "tōkyō"],
+  ["hiragana こい", core.kanaToNihonetic("こい"), "ko-i"],
+  ["hiragana あおい", core.kanaToNihonetic("あおい"), "a-o-i"],
+  ["hiragana あかい", core.kanaToNihonetic("あかい"), "a-ka-i"],
+  ["hiragana こうい", core.kanaToNihonetic("こうい"), "kō-i"],
   ["greeting kana", core.kanaToNihonetic("こんにちは"), "ko|n|nichi wa"],
   ["greeting romaji", core.romanizeInput("konnichiwa"), "ko|n|nichi wa"],
   ["evening romaji", core.romanizeInput("konbanwa"), "ko|n|ban wa"],
   ["romaji shinbun", core.romanizeInput("shinbun"), "shi|n|bun"],
   ["romaji gakkou", core.romanizeInput("gakkou"), "gakkō"],
+  ["romaji koi", core.romanizeInput("koi"), "ko-i"],
+  ["romaji aoi", core.romanizeInput("aoi"), "a-o-i"],
+  ["romaji ai", core.romanizeInput("ai"), "a-i"],
   ["romaji matcha", core.romanizeInput("matcha"), "matcha"]
 ];
 
