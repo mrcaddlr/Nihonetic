@@ -394,6 +394,16 @@
     const workerRequests = new Map();
     let converterRevision = 0;
 
+    function cancelKanjiConversions(scope) {
+      for (const [id, request] of workerRequests) {
+        if (request.scope !== scope) continue;
+        clearTimeout(request.timer);
+        workerRequests.delete(id);
+        if (kanjiWorker) kanjiWorker.postMessage({ type: "cancel", id });
+        request.reject(new Error("Conversion superseded by newer input."));
+      }
+    }
+
     async function ensureKanjiWorker() {
       if (kanjiWorker) return kanjiWorker;
       if (kanjiWorkerPromise) return kanjiWorkerPromise;
@@ -467,6 +477,10 @@
             workerRequests.delete(message.id);
             request.resolve();
             $("kanji-status").textContent = "Kanji conversion complete. Dictionary cache is available for future visits.";
+          } else if (message.type === "cancelled") {
+            clearTimeout(request.timer);
+            workerRequests.delete(message.id);
+            request.reject(new Error("Conversion cancelled."));
           } else if (message.type === "error") {
             clearTimeout(request.timer);
             workerRequests.delete(message.id);
@@ -497,14 +511,14 @@
       return kanjiWorkerPromise;
     }
 
-    function convertKanjiLines(lines, onLine = () => {}) {
+    function convertKanjiLines(lines, onLine = () => {}, scope = "general") {
       return ensureKanjiWorker().then((worker) => new Promise((resolve, reject) => {
         const id = ++workerRequestId;
         const timer = setTimeout(() => {
           workerRequests.delete(id);
           reject(new Error("Kanji reading timed out. The dictionary may not have downloaded; check your connection and try again."));
         }, 180000);
-        workerRequests.set(id, { resolve, reject, onLine, timer });
+        workerRequests.set(id, { resolve, reject, onLine, timer, scope });
         worker.postMessage({ type: "convert", id, lines });
       }));
     }
@@ -521,6 +535,7 @@
 
     async function updateConverter() {
       const revision = ++converterRevision;
+      cancelKanjiConversions("converter");
       const source = $("source").value;
       const output = $("output");
       const hasKanji = kanjiPattern.test(source);
@@ -685,6 +700,16 @@
       });
 
       const renderPartial = () => converted.map((line, index) => line === null ? lines[index] : line).join("\n");
+      let completedLines = 0;
+      let publishedLines = 0;
+      let lastPublishedAt = 0;
+      const publishProgress = (force = false) => {
+        const now = Date.now();
+        if (!force && completedLines - publishedLines < 24 && now - lastPublishedAt < 300) return;
+        publishedLines = completedLines;
+        lastPublishedAt = now;
+        onProgress(renderPartial());
+      };
       onProgress(renderPartial());
       if (kanjiLines.length) {
         showSearchStatus("Reading kanji in the background…");
@@ -693,9 +718,11 @@
           const match = lines[lineIndex].match(timestampPattern);
           const prefix = match ? match[1] : "";
           converted[lineIndex] = prefix + convertText(hiragana, "kana", false);
-          onProgress(renderPartial());
-        });
+          completedLines++;
+          publishProgress();
+        }, "lyrics");
       }
+      publishProgress(true);
       return renderPartial();
     }
 
@@ -703,6 +730,7 @@
     let activeTrackRequest = 0;
     async function loadTrack(id) {
       const requestId = ++activeTrackRequest;
+      cancelKanjiConversions("lyrics");
       showSearchStatus("Loading lyrics…");
       $("song-view").classList.remove("hidden");
       $("lyrics-output").textContent = "Loading lyrics…";
