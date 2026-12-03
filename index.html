@@ -163,7 +163,8 @@
           <button class="chip" data-example="こんにちは">こんにちは</button>
           <button class="chip" data-example="konnichiwa">konnichiwa</button>
         </div>
-        <p class="note">Nihonetic converts kana and romaji. Kanji do not have a single reading, so convert kanji to kana first. Devoicing is context-dependent; the optional marker uses a simple estimate and may not match every speaker.</p>
+        <p class="note">Kana and romaji convert instantly. For kanji, Nihonetic loads a Japanese reading engine and converts the detected reading to Nihonetic. Kanji can have multiple readings, so context-based readings are best-effort. Devoicing is context-dependent; the optional marker is an estimate.</p>
+        <p class="note" id="kanji-status" aria-live="polite">Kanji support loads only when needed.</p>
       </section>
 
       <section class="panel" id="panel-songs" role="tabpanel" aria-labelledby="tab-songs" hidden>
@@ -387,15 +388,89 @@
       return devoice ? maybeDevoice(result) : result;
     }
 
-    function updateConverter() {
-      const source = $("source").value;
-      const output = $("output");
-      const result = convertText(source, $("input-mode").value, $("devoice").checked);
-      output.textContent = result || "Your Nihonetic text will appear here.";
-      output.classList.toggle("empty", !result);
-      $("input-kind").textContent = source ? (/[\u3040-\u30ff]/.test(source) ? "Kana detected" : "Romaji detected") : "Auto-detect";
+    let kuroshiroInstance = null;
+    let kuroshiroPromise = null;
+    const scriptPromises = new Map();
+    let converterRevision = 0;
+
+    function loadExternalScript(url) {
+      if (scriptPromises.has(url)) return scriptPromises.get(url);
+      const promise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load the Japanese reading library."));
+        document.head.appendChild(script);
+      });
+      scriptPromises.set(url, promise);
+      return promise;
     }
 
+    async function ensureKanjiEngine() {
+      if (kuroshiroInstance) return kuroshiroInstance;
+      if (kuroshiroPromise) return kuroshiroPromise;
+      $("kanji-status").textContent = "Loading Japanese kanji dictionary… this may take a moment the first time.";
+      kuroshiroPromise = (async () => {
+        await Promise.all([
+          loadExternalScript("https://cdn.jsdelivr.net/npm/kuroshiro@1.2.1/dist/kuroshiro.min.js"),
+          loadExternalScript("https://cdn.jsdelivr.net/npm/kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js")
+        ]);
+        if (!window.Kuroshiro || !window.KuromojiAnalyzer) {
+          throw new Error("The Japanese reading library did not initialize correctly.");
+        }
+        const instance = new window.Kuroshiro();
+        await instance.init(new window.KuromojiAnalyzer({
+          dictPath: "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/"
+        }));
+        kuroshiroInstance = instance;
+        $("kanji-status").textContent = "Kanji reading engine ready.";
+        return instance;
+      })().catch((error) => {
+        kuroshiroPromise = null;
+        $("kanji-status").textContent = "Kanji support could not load. Check your connection and try again.";
+        throw error;
+      });
+      return kuroshiroPromise;
+    }
+
+    const kanjiPattern = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+    async function convertJapaneseText(text, devoice) {
+      if (kanjiPattern.test(text)) {
+        const engine = await ensureKanjiEngine();
+        const hiragana = await engine.convert(text, { to: "hiragana", mode: "normal" });
+        return convertText(hiragana, "kana", devoice);
+      }
+      return convertText(text, "auto", devoice);
+    }
+
+    async function updateConverter() {
+      const revision = ++converterRevision;
+      const source = $("source").value;
+      const output = $("output");
+      const hasKanji = kanjiPattern.test(source);
+      $("input-kind").textContent = source ? (hasKanji ? "Kanji detected" : (/[\u3040-\u30ff]/.test(source) ? "Kana detected" : "Romaji detected")) : "Auto-detect";
+      if (!source) {
+        output.textContent = "Your Nihonetic text will appear here.";
+        output.classList.add("empty");
+        $("kanji-status").textContent = "Kanji support loads only when needed.";
+        return;
+      }
+      if (hasKanji) {
+        output.textContent = "Reading kanji…";
+        output.classList.add("empty");
+      }
+      try {
+        const result = await convertJapaneseText(source, $("devoice").checked);
+        if (revision !== converterRevision) return;
+        output.textContent = result || "Your Nihonetic text will appear here.";
+        output.classList.toggle("empty", !result);
+      } catch (error) {
+        if (revision !== converterRevision) return;
+        output.textContent = error.message || "Could not convert this text.";
+        output.classList.add("empty");
+      }
+    }
     $("source").addEventListener("input", updateConverter);
     $("input-mode").addEventListener("change", updateConverter);
     $("devoice").addEventListener("change", updateConverter);
@@ -493,10 +568,10 @@
       }
     });
 
-    function convertLrcLine(line) {
+    async function convertLrcLine(line) {
       const match = line.match(/^(\s*(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/);
-      if (match) return { time: match[1], text: convertText(match[2], "auto", false) };
-      return { time: "", text: convertText(line, "auto", false) };
+      if (match) return { time: match[1], text: await convertJapaneseText(match[2], false) };
+      return { time: "", text: await convertJapaneseText(line, false) };
     }
     async function loadTrack(id) {
       showSearchStatus("Loading lyrics…");
@@ -511,10 +586,10 @@
           activeLyrics = "";
         } else {
           const lines = lyrics.replace(/\r\n?/g, "\n").split("\n");
-          activeLyrics = lines.map((line) => {
-            const converted = convertLrcLine(line);
+          activeLyrics = (await Promise.all(lines.map(async (line) => {
+            const converted = await convertLrcLine(line);
             return converted.time + converted.text;
-          }).join("\n");
+          }))).join("\n");
           $("lyrics-output").textContent = activeLyrics;
         }
         $("lrclib-link").href = "https://lrclib.net/api/get/" + encodeURIComponent(id);
