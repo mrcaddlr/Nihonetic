@@ -392,9 +392,11 @@
     let kanjiWorkerPromise = null;
     let workerRequestId = 0;
     const workerRequests = new Map();
+    const kanjiScopeVersions = new Map();
     let converterRevision = 0;
 
     function cancelKanjiConversions(scope) {
+      kanjiScopeVersions.set(scope, (kanjiScopeVersions.get(scope) || 0) + 1);
       for (const [id, request] of workerRequests) {
         if (request.scope !== scope) continue;
         clearTimeout(request.timer);
@@ -512,12 +514,18 @@
     }
 
     function convertKanjiLines(lines, onLine = () => {}, scope = "general") {
+      const scopeVersion = kanjiScopeVersions.get(scope) || 0;
       return ensureKanjiWorker().then((worker) => new Promise((resolve, reject) => {
+        if ((kanjiScopeVersions.get(scope) || 0) !== scopeVersion) {
+          reject(new Error("Conversion cancelled."));
+          return;
+        }
         const id = ++workerRequestId;
         const timer = setTimeout(() => {
           workerRequests.delete(id);
+          worker.postMessage({ type: "cancel", id });
           reject(new Error("Kanji reading timed out. The dictionary may not have downloaded; check your connection and try again."));
-        }, 180000);
+        }, 120000);
         workerRequests.set(id, { resolve, reject, onLine, timer, scope });
         worker.postMessage({ type: "convert", id, lines });
       }));
