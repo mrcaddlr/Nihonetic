@@ -523,12 +523,24 @@
       return mins + ":" + secs;
     }
     function showSearchStatus(message) { $("search-status").textContent = message; }
+    const japaneseTextPattern = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+    function hasJapaneseLyrics(record) {
+      const lyrics = [record.syncedLyrics, record.plainLyrics].filter(Boolean).join("\n");
+      return japaneseTextPattern.test(lyrics);
+    }
+
     function renderResults(records) {
       const container = $("results");
       container.replaceChildren();
-      if (!records.length) { showSearchStatus("No tracks found. Try a different title or artist."); return; }
-      showSearchStatus(records.length + " matching track" + (records.length === 1 ? "" : "s") + ".");
-      records.forEach((record) => {
+      const japaneseRecords = records.filter(hasJapaneseLyrics);
+      if (!japaneseRecords.length) {
+        showSearchStatus(records.length
+          ? "No Japanese-language lyrics found. Try a Japanese song title or artist."
+          : "No matching tracks found. Try a different title or artist.");
+        return;
+      }
+      showSearchStatus(japaneseRecords.length + " Japanese-lyrics track" + (japaneseRecords.length === 1 ? "" : "s") + ".");
+      japaneseRecords.forEach((record) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "result";
@@ -548,7 +560,6 @@
         container.append(button);
       });
     }
-
     $("search-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const query = $("song-query").value.trim();
@@ -568,12 +579,22 @@
       }
     });
 
-    async function convertLrcLine(line) {
-      const match = line.match(/^(\s*(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/);
-      if (match) return { time: match[1], text: await convertJapaneseText(match[2], false) };
-      return { time: "", text: await convertJapaneseText(line, false) };
+    async function convertLyrics(lyrics) {
+      let readableLyrics = lyrics;
+      if (kanjiPattern.test(lyrics)) {
+        const engine = await ensureKanjiEngine();
+        // One dictionary pass for the entire lyric file avoids hundreds of
+        // simultaneous Kuromoji conversions on long synchronized lyrics.
+        readableLyrics = await engine.convert(lyrics, { to: "hiragana", mode: "normal" });
+      }
+      return readableLyrics.split("\n").map((line) => {
+        const match = line.match(/^(\s*(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/);
+        if (match) return match[1] + convertText(match[2], "auto", false);
+        return convertText(line, "auto", false);
+      }).join("\n");
     }
-    async function loadTrack(id) {
+
+        async function loadTrack(id) {
       showSearchStatus("Loading lyrics…");
       $("song-view").classList.add("hidden");
       try {
@@ -586,10 +607,7 @@
           activeLyrics = "";
         } else {
           const lines = lyrics.replace(/\r\n?/g, "\n").split("\n");
-          activeLyrics = (await Promise.all(lines.map(async (line) => {
-            const converted = await convertLrcLine(line);
-            return converted.time + converted.text;
-          }))).join("\n");
+          activeLyrics = await convertLyrics(lines.join("\n"));
           $("lyrics-output").textContent = activeLyrics;
         }
         $("lrclib-link").href = "https://lrclib.net/api/get/" + encodeURIComponent(id);
