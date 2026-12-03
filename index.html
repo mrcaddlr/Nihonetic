@@ -254,13 +254,15 @@
       const normalized = Array.from(text).map(toHiraganaChar).join("");
       if (normalized === "こんにちは") return "ko|n|nichi wa";
       if (normalized === "こんばんは") return "ko|n|ban wa";
-      const separatedParticles = normalized.split(/(\\s+)/).map((part) => {
-        if (part === "は") return "wa";
-        if (part === "へ") return "e";
-        if (part === "を") return "o";
-        return part;
-      }).join("");
-      if (separatedParticles !== normalized) return separatedParticles;
+      if (/\s/.test(normalized)) {
+        return normalized.split(/(\s+)/).map((part) => {
+          if (/^\s+$/.test(part)) return part;
+          if (part === "は") return "wa";
+          if (part === "へ") return "e";
+          if (part === "を") return "o";
+          return kanaToNihonetic(part);
+        }).join("");
+      }
       const chars = Array.from(text).map(toHiraganaChar);
       let out = "";
       let geminate = false;
