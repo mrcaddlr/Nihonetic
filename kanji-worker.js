@@ -225,6 +225,13 @@ function readAsHiragana(source) {
 }
 
 async function processMessage(message) {
+  if (cancelledIds.has(message.id)) {
+    cancelledIds.delete(message.id);
+    activeRequestIds.delete(message.id);
+    self.postMessage({ type: "cancelled", id: message.id });
+    return;
+  }
+
   await getTokenizer();
   const lines = Array.isArray(message.lines) ? message.lines : [];
 
@@ -238,6 +245,7 @@ async function processMessage(message) {
   for (let index = 0; index < lines.length; index++) {
     if (cancelledIds.has(message.id)) {
       cancelledIds.delete(message.id);
+      activeRequestIds.delete(message.id);
       self.postMessage({ type: "cancelled", id: message.id });
       return;
     }
