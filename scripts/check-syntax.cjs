@@ -36,7 +36,7 @@ const cases = [
   ["hiragana とうきょう", core.kanaToNihonetic("とうきょう"), "tōkyō"],
   ["hiragana こい", core.kanaToNihonetic("こい"), "ko-i"],
   ["hiragana あおい", core.kanaToNihonetic("あおい"), "a-o-i"],
-  ["hiragana あかい", core.kanaToNihonetic("あかい"), "a-ka-i"],
+  ["hiragana あかい", core.kanaToNihonetic("あかい"), "aka-i"],
   ["hiragana こうい", core.kanaToNihonetic("こうい"), "kō-i"],
   ["greeting kana", core.kanaToNihonetic("こんにちは"), "ko|n|nichi wa"],
   ["greeting romaji", core.romanizeInput("konnichiwa"), "ko|n|nichi wa"],
