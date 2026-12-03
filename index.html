@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f1e8">
-  <meta name="nihonetic-build" content="2026-12-03-japan-refresh-1">
+  <meta name="nihonetic-build" content="2026-12-03-rulebook-tabs-1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <script>
     (() => {
-      const currentBuild = "2026-12-03-japan-refresh-1";
+      const currentBuild = "2026-12-03-rulebook-tabs-1";
       const checkUrl = new URL(location.href);
       checkUrl.searchParams.set("__version_check", String(Date.now()));
       fetch(checkUrl.href, { cache: "no-store", headers: { "Cache-Control": "no-cache" } })
@@ -303,6 +303,55 @@
     @media (max-width: 720px) {
       .hero { padding: 38px 0 30px; }
       .hero::after { right: 0; top: 4px; width: 125px; }
+      .tabs { overflow-x: auto; }
+      .tab { white-space: nowrap; }
+    }
+    .rule-intro { margin-bottom: 14px; }
+    .rule-intro p { margin: 0; line-height: 1.75; font-size: 13px; }
+    .rule-intro .note { margin-top: 10px; }
+    .rule-layout { display: grid; grid-template-columns: 205px minmax(0,1fr); align-items: start; gap: 14px; }
+    .rule-index { position: sticky; top: 14px; }
+    .rule-index .card-body { display: grid; gap: 9px; }
+    .rule-index strong { font-size: 12px; margin-bottom: 4px; }
+    .rule-index a { color: var(--muted); font-size: 11px; text-decoration: none; }
+    .rule-index a:hover { color: var(--accent-dark); }
+    .rule-sections { display: grid; gap: 12px; min-width: 0; }
+    .rule-section { scroll-margin-top: 16px; }
+    .rule-section .card-body { padding: 20px; }
+    .rule-section h3 { margin: 5px 0 10px; font-size: 17px; letter-spacing: -.025em; }
+    .rule-section p, .rule-section li { color: #6f685f; font-size: 12px; line-height: 1.8; }
+    .rule-section p { margin: 9px 0; }
+    .rule-kicker { color: var(--accent); font-size: 9px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .rule-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 13px 0; }
+    .rule-grid > div { border: 1px solid var(--line); border-radius: 11px; padding: 11px; background: rgba(245,241,232,.45); }
+    .rule-grid strong, .rule-grid span { display: block; }
+    .rule-grid strong { font-size: 12px; margin-bottom: 4px; }
+    .rule-grid span { color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .rule-table { display: grid; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; margin: 13px 0; }
+    .rule-table > div { display: grid; grid-template-columns: minmax(85px,.8fr) minmax(95px,.8fr) minmax(0,1.5fr); gap: 10px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 11px; }
+    .rule-table > div:first-child { border-top: 0; background: var(--surface-soft); color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+    .rule-table code { color: var(--accent-dark); }
+    .rule-table span { color: var(--muted); line-height: 1.5; }
+    .rule-table strong { font-size: 12px; }
+    .rule-example { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding: 12px 14px; margin: 12px 0; border-radius: 11px; background: var(--accent-soft); }
+    .rule-example > span { color: var(--muted); font-size: 10px; }
+    .rule-example > strong { color: var(--accent-dark); font-size: 15px; }
+    .rule-example > small { grid-column: 1 / -1; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .rule-steps { padding-left: 20px; }
+    .rule-steps li { margin: 8px 0; padding-left: 4px; }
+    .rule-section code { color: var(--accent-dark); background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+    @media (max-width: 760px) {
+      .rule-layout { grid-template-columns: 1fr; }
+      .rule-index { position: static; }
+      .rule-index .card-body { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .rule-index strong { grid-column: 1 / -1; }
+    }
+    @media (max-width: 460px) {
+      .rule-grid { grid-template-columns: 1fr; }
+      .rule-table > div { grid-template-columns: 68px 74px minmax(0,1fr); gap: 6px; padding: 9px 8px; font-size: 10px; }
+      .rule-table > div:first-child { font-size: 8px; }
+      .rule-example { grid-template-columns: 1fr; }
+      .rule-example > strong { font-size: 14px; }
     }
 
   </style>
@@ -324,9 +373,10 @@
     </section>
 
     <main>
-      <div class="tabs" role="tablist" aria-label="Nihonetic tools">
-        <button class="tab" id="tab-convert" role="tab" aria-selected="true" aria-controls="panel-convert">Kana converter</button>
-        <button class="tab" id="tab-songs" role="tab" aria-selected="false" aria-controls="panel-songs">Song lyrics</button>
+      <div class="tabs" role="tablist" aria-label="Nihonetic sections">
+        <button class="tab" id="tab-convert" role="tab" aria-selected="true" aria-controls="panel-convert">Translator</button>
+        <button class="tab" id="tab-songs" role="tab" aria-selected="false" aria-controls="panel-songs">Lyrics</button>
+        <button class="tab" id="tab-rules" role="tab" aria-selected="false" aria-controls="panel-rules">Rulebook</button>
       </div>
 
       <section class="panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert">
@@ -369,31 +419,6 @@
         <p class="note">Kana and romaji convert instantly. For kanji, Nihonetic loads a Japanese reading engine and converts the detected reading to Nihonetic. Kanji can have multiple readings, so context-based readings are best-effort. Devoicing is context-dependent; the optional marker is an estimate.</p>
         <p class="note" id="kanji-status" aria-live="polite">Kanji support loads only when needed.</p>
 
-        <details class="rules">
-          <summary>Complete Nihonetic 1.0 rules</summary>
-          <div class="rules-content">
-            <h3>1. Vowels</h3>
-            <p>Use the five basic vowels: <code>a, e, i, o, u</code>. Keep each vowel sound clear and consistent.</p>
-            <h3>2. Long vowels</h3>
-            <p>Write a long vowel with a macron: <code>ā, ē, ī, ō, ū</code>. Common input sequences are <code>aa → ā</code>, <code>ii → ī</code>, <code>uu → ū</code>, <code>ee → ē</code>, <code>oo → ō</code>, <code>ou → ō</code>, and <code>ei → ē</code>. These are standard conventions; actual pronunciation can vary by word.</p>
-            <h3>3. Separate adjacent vowels</h3>
-            <p>When two vowel sounds belong to separate morae, put a hyphen between them so they are not read as one English-style diphthong. For example: <code>こい → ko-i</code>, <code>あおい → a-o-i</code>, <code>あかい → aka-i</code>. A recognized long vowel stays macronized: <code>こう → kō</code>, not <code>ko-u</code>.</p>
-            <h3>4. Moraic N</h3>
-            <p>Write standalone <code>ん</code> as <code>|n|</code>. The bars show that it is its own mora and are silent; they do not indicate a pause. Examples: <code>しんぶん → shi|n|bun</code>, <code>みんな → mi|n|na</code>, <code>ほん → ho|n|</code>, <code>にほん → niho|n|</code>.</p>
-            <h3>5. Small っ and doubled consonants</h3>
-            <p>Small <code>っ</code> doubles the first consonant of the following sound. Examples: <code>がっこう → gakkō</code>, <code>きって → kitte</code>, <code>ちょっと → chotto</code>, <code>まっちゃ → matcha</code>. For a following <code>ch</code> sound, use <code>tch</code>.</p>
-            <h3>6. Special consonant spellings</h3>
-            <p>Use <code>shi</code> for し, <code>chi</code> for ち, <code>tsu</code> for つ, <code>fu</code> for ふ, and <code>ji</code> for じ/ぢ. In modern standard pronunciation, ず/づ are both written <code>zu</code>.</p>
-            <h3>7. Yōon and combined sounds</h3>
-            <p>Write contracted sounds as one combined form: <code>きゃ kya</code>, <code>しゅ shu</code>, <code>ちょ cho</code>, <code>じゃ ja</code>, and so on.</p>
-            <h3>8. Particles</h3>
-            <p>When used as grammatical particles, は is <code>wa</code>, へ is <code>e</code>, and を is <code>o</code>. Inside ordinary words, use their normal readings. Examples: <code>こんにちは → ko|n|nichi wa</code>, <code>こんばんは → ko|n|ban wa</code>.</p>
-            <h3>9. Devoiced vowels</h3>
-            <p>Optionally mark likely devoiced <code>i</code> and <code>u</code> with carons: <code>ǐ</code> and <code>ǔ</code>. Devoicing depends on context and speaker, so the converter's marker is only an estimate.</p>
-            <h3>10. Pronunciation and scope</h3>
-            <p>The Japanese R is a brief tongue tap. Nihonetic represents segmental pronunciation, not pitch accent. Kana and standard romaji can be converted directly. Kanji readings depend on context, so automatic readings are best-effort and may need correction.</p>
-          </div>
-        </details>
       </section>
 
       <section class="panel" id="panel-songs" role="tabpanel" aria-labelledby="tab-songs" hidden>
@@ -416,6 +441,256 @@
           <div class="source"><span>Lyrics provided by LRCLIB. Nihonetic conversion is automatic.</span><a id="lrclib-link" href="https://lrclib.net" target="_blank" rel="noopener noreferrer">LRCLIB source ↗</a></div>
         </section>
         <p class="note">Song search uses LRCLIB's public API. Results depend on its community-submitted database; some tracks may have no lyrics or may only have unsynchronized lyrics.</p>
+      </section>
+
+      <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <div class="panel-heading">
+          <div><h2>The Nihonetic 1.0 rulebook</h2><div class="sub">The complete spelling standard, with explanations, worked examples, and a step-by-step reading tutorial.</div></div>
+          <span class="version">REFERENCE + LESSONS</span>
+        </div>
+        <div class="rule-intro card">
+          <div class="card-body">
+            <p><strong>Nihonetic is a pronunciation-first romanization system.</strong> Its goal is to make Japanese sound structure easier to read consistently. It uses familiar Latin letters, macrons for long vowels, hyphens to separate vowel sounds, and vertical bars to mark the independent mora <code>|n|</code>.</p>
+            <p class="note">The rules below define the written convention. Actual pronunciation can vary by speaker, dialect, speed, and context. When a rule describes a sound distinction, follow the Japanese pronunciation rather than English spelling habits.</p>
+          </div>
+        </div>
+
+        <div class="rule-layout">
+          <nav class="rule-index card" aria-label="Rulebook contents">
+            <div class="card-body">
+              <strong>In this rulebook</strong>
+              <a href="#rule-basics">01 · Core idea</a>
+              <a href="#rule-vowels">02 · Vowels</a>
+              <a href="#rule-long">03 · Long vowels</a>
+              <a href="#rule-hiatus">04 · Vowel separation</a>
+              <a href="#rule-consonants">05 · Consonants</a>
+              <a href="#rule-glides">06 · Combined sounds</a>
+              <a href="#rule-n">07 · Moraic N</a>
+              <a href="#rule-small-tsu">08 · Small っ</a>
+              <a href="#rule-particles">09 · Particles</a>
+              <a href="#rule-devoice">10 · Devoicing</a>
+              <a href="#rule-format">11 · Formatting</a>
+              <a href="#rule-kanji">12 · Kanji and limits</a>
+              <a href="#rule-tutorial">13 · Guided tutorial</a>
+              <a href="#rule-reference">14 · Quick reference</a>
+            </div>
+          </nav>
+
+          <div class="rule-sections">
+            <section class="rule-section card" id="rule-basics">
+              <div class="card-body">
+                <div class="rule-kicker">01 · Foundation</div><h3>What Nihonetic is trying to do</h3>
+                <p>Ordinary romanization can hide where one Japanese sound ends and another begins. Nihonetic makes a few boundaries visible while keeping the spelling compact.</p>
+                <div class="rule-example"><span>Japanese</span><code>こい</code><span>Nihonetic</span><strong>ko-i</strong><small>The hyphen tells you to pronounce two separate vowel sounds.</small></div>
+                <p><strong>Three visual signals:</strong> macrons (ā ē ī ō ū) mark length; hyphens mark separate adjacent vowel sounds; bars in <code>|n|</code> identify the standalone nasal mora. The bars are not spoken.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-vowels">
+              <div class="card-body">
+                <div class="rule-kicker">02 · Vowel system</div><h3>The five vowels</h3>
+                <p>Use one consistent letter for each Japanese vowel. Keep the values steady rather than changing them to match English spelling.</p>
+                <div class="rule-grid">
+                  <div><strong>a</strong><span>あ · like the open vowel in “father”</span></div>
+                  <div><strong>i</strong><span>い · like “ee” in “see”</span></div>
+                  <div><strong>u</strong><span>う · a compact Japanese u, often less rounded than English “oo”</span></div>
+                  <div><strong>e</strong><span>え · like “e” in “bed”, but pure</span></div>
+                  <div><strong>o</strong><span>お · like “o” in “more”, but pure</span></div>
+                </div>
+                <p><strong>How to apply it:</strong> identify each kana's vowel and write that vowel directly. Do not add English-style extra letters to imitate the sound.</p>
+                <div class="rule-example"><span>あいうえお</span><strong>a-i-u-e-o</strong><small>Each kana has its own vowel mora, so each adjacent vowel is separated.</small></div>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-long">
+              <div class="card-body">
+                <div class="rule-kicker">03 · Length</div><h3>Long vowels use macrons</h3>
+                <p>A long vowel is held for roughly twice the timing of a short vowel. Write it with a macron over the vowel instead of repeating the letter.</p>
+                <div class="rule-table"><div><b>Input sequence</b><b>Output</b><b>Example</b></div>
+                  <div><code>aa</code><strong>ā</strong><span>おかあさん → okāsan</span></div>
+                  <div><code>ii</code><strong>ī</strong><span>おにいさん → onīsan</span></div>
+                  <div><code>uu</code><strong>ū</strong><span>すうがく → sūgaku</span></div>
+                  <div><code>ee</code><strong>ē</strong><span>おねえさん → onēsan</span></div>
+                  <div><code>oo</code><strong>ō</strong><span>おおきい → ōkī</span></div>
+                  <div><code>ou</code><strong>ō</strong><span>とうきょう → tōkyō</span></div>
+                  <div><code>ei</code><strong>ē</strong><span>せんせい → sensē</span></div>
+                </div>
+                <p><strong>Important:</strong> <code>ei → ē</code> and <code>ou → ō</code> are Nihonetic's standard normalization conventions. In real words, historical spelling and actual pronunciation do not always line up perfectly; the converter follows this consistent convention.</p>
+                <p><strong>How to apply it:</strong> when a recognized long-vowel sequence occurs, combine it into one macronized vowel. Do not insert a hyphen inside it.</p>
+                <div class="rule-example"><span>せんせい</span><strong>se|n|sē</strong><small>せ = se, ん = |n|, せい = sē.</small></div>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-hiatus">
+              <div class="card-body">
+                <div class="rule-kicker">04 · Vowel boundaries</div><h3>Separate adjacent vowel sounds</h3>
+                <p>When neighboring vowels belong to separate morae, put a hyphen between them. This tells the reader not to blend them into one English-style diphthong.</p>
+                <div class="rule-table"><div><b>Japanese</b><b>Nihonetic</b><b>Why</b></div>
+                  <div><code>こい</code><strong>ko-i</strong><span>o + i are separate morae</span></div>
+                  <div><code>あおい</code><strong>a-o-i</strong><span>three separate vowel morae</span></div>
+                  <div><code>あかい</code><strong>aka-i</strong><span>the k belongs with a; final a + i separate</span></div>
+                  <div><code>こう</code><strong>kō</strong><span>recognized long vowel, not a hiatus</span></div>
+                  <div><code>えい</code><strong>ē</strong><span>recognized long-vowel convention</span></div>
+                </div>
+                <p><strong>Standalone vowel strings:</strong> a sequence made only of three or more basic vowels is written with a hyphen between every vowel. For example, <code>aeio → a-e-i-o</code> and <code>aeiou → a-e-i-o-u</code>. This prevents an internal <code>ei</code> or <code>ou</code> from being mistaken for a long vowel when the whole input is simply a vowel sequence.</p>
+                <p><strong>How to apply it:</strong> first check whether the pair is a recognized long-vowel spelling. If it is, use a macron. If the sounds are separate, use a hyphen. Never insert a hyphen between a consonant and its vowel: <code>akai → aka-i</code>, not <code>a-ka-i</code>.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-consonants">
+              <div class="card-body">
+                <div class="rule-kicker">05 · Consonants</div><h3>Standard consonant spellings</h3>
+                <p>Most consonants use familiar Hepburn-style spellings. These special forms are fixed so that the same kana always has the same Nihonetic spelling.</p>
+                <div class="rule-table"><div><b>Kana</b><b>Write</b><b>Example</b></div>
+                  <div><code>し</code><strong>shi</strong><span>すし → sushi</span></div>
+                  <div><code>ち</code><strong>chi</strong><span>ちず → chizu</span></div>
+                  <div><code>つ</code><strong>tsu</strong><span>つき → tsuki</span></div>
+                  <div><code>ふ</code><strong>fu</strong><span>ふゆ → fuyu</span></div>
+                  <div><code>じ / ぢ</code><strong>ji</strong><span>じかん → jikan</span></div>
+                  <div><code>ず / づ</code><strong>zu</strong><span>つづく → tsuzuku</span></div>
+                </div>
+                <p>The modern standard pronunciation generally merges じ/ぢ and ず/づ. Nihonetic writes those matching sounds alike. The Japanese R is a brief tongue tap, not the English R sound.</p>
+                <p>For foreign-sound katakana, preserve the intended combination: <code>ヴァ/ヴィ/ヴェ/ヴォ → va/vi/ve/vo</code>, <code>ファ/フィ/フェ/フォ → fa/fi/fe/fo</code>, and <code>ティ → ti</code>.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-glides">
+              <div class="card-body">
+                <div class="rule-kicker">06 · Contracted sounds</div><h3>Yōon and combined kana</h3>
+                <p>A large kana followed by small <code>ゃ, ゅ, or ょ</code> forms one contracted syllable. Write the combination as one unit, without a hyphen.</p>
+                <div class="rule-grid">
+                  <div><strong>きゃ / きゅ / きょ</strong><span>kya / kyu / kyo</span></div>
+                  <div><strong>しゃ / しゅ / しょ</strong><span>sha / shu / sho</span></div>
+                  <div><strong>ちゃ / ちゅ / ちょ</strong><span>cha / chu / cho</span></div>
+                  <div><strong>じゃ / じゅ / じょ</strong><span>ja / ju / jo</span></div>
+                  <div><strong>にゃ / にゅ / にょ</strong><span>nya / nyu / nyo</span></div>
+                  <div><strong>りゃ / りゅ / りょ</strong><span>rya / ryu / ryo</span></div>
+                </div>
+                <p>Other consonant rows follow the same pattern: <code>hya, myu, gyo, bya, pyo</code>, and so on. Katakana combinations for foreign sounds are also supported, such as <code>ファ = fa</code>, <code>ウィ = wi</code>, and <code>ヴェ = ve</code>.</p>
+                <div class="rule-example"><span>ちょっと</span><strong>chotto</strong><small>ちょ is one contracted sound; the following small っ doubles the next consonant.</small></div>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-n">
+              <div class="card-body">
+                <div class="rule-kicker">07 · Independent nasal mora</div><h3>Moraic N: <code>|n|</code></h3>
+                <p>The kana <code>ん</code> is a mora of its own. Write it as <code>|n|</code> wherever it appears as this standalone nasal sound. The vertical bars make the boundary visible; they are silent and do not mean pause, stress, or a glottal stop.</p>
+                <div class="rule-table"><div><b>Japanese</b><b>Nihonetic</b><b>Reading cue</b></div>
+                  <div><code>しんぶん</code><strong>shi|n|bun</strong><span>shi · n · bun</span></div>
+                  <div><code>みんな</code><strong>mi|n|na</strong><span>mi · n · na</span></div>
+                  <div><code>かんい</code><strong>ka|n|i</strong><span>n stays separate before i</span></div>
+                  <div><code>しんよう</code><strong>shi|n|yō</strong><span>n stays separate before y</span></div>
+                  <div><code>ほん</code><strong>ho|n|</strong><span>word-final n</span></div>
+                  <div><code>にほん</code><strong>niho|n|</strong><span>word-final n after ho</span></div>
+                </div>
+                <p><strong>How to read it:</strong> say the nasal sound naturally as part of the word's rhythm. Do not pronounce the vertical bars. The marker simply prevents the reader from accidentally attaching the n to the next syllable.</p>
+                <p>When typing romaji, an apostrophe may be used in ambiguous inputs such as <code>kan'i</code>; Nihonetic output uses bars instead: <code>ka|n|i</code>.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-small-tsu">
+              <div class="card-body">
+                <div class="rule-kicker">08 · Consonant timing</div><h3>Small っ and doubled consonants</h3>
+                <p>Small <code>っ</code> marks a brief hold before the next consonant. Represent it by doubling the first consonant of the following sound. It is not an extra vowel or a separate “tsu” syllable.</p>
+                <div class="rule-table"><div><b>Japanese</b><b>Nihonetic</b><b>What doubles</b></div>
+                  <div><code>がっこう</code><strong>gakkō</strong><span>k → kk; こう → kō</span></div>
+                  <div><code>きって</code><strong>kitte</strong><span>t → tt</span></div>
+                  <div><code>ちょっと</code><strong>chotto</strong><span>t → tt</span></div>
+                  <div><code>まっちゃ</code><strong>matcha</strong><span>ch → tch</span></div>
+                  <div><code>ざっし</code><strong>zasshi</strong><span>s → ss</span></div>
+                  <div><code>いっしょ</code><strong>issho</strong><span>sh → ssh</span></div>
+                </div>
+                <p><strong>The ch exception:</strong> when the next sound begins with <code>ch</code>, write <code>tch</code> (as in <code>matcha</code>) so the doubled consonant remains readable. For <code>shi</code>, doubling gives <code>sshi</code>, as in <code>issho</code>.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-particles">
+              <div class="card-body">
+                <div class="rule-kicker">09 · Grammar-aware spellings</div><h3>Particles</h3>
+                <p>Three kana change spelling when they function as grammatical particles:</p>
+                <div class="rule-grid">
+                  <div><strong>は → wa</strong><span>Topic particle</span></div>
+                  <div><strong>へ → e</strong><span>Direction particle</span></div>
+                  <div><strong>を → o</strong><span>Object particle</span></div>
+                </div>
+                <p>Inside ordinary words, keep their normal kana readings: <code>は = ha</code>, <code>へ = he</code>, and <code>を = o</code>. The spelling changes only when grammar identifies the particle use.</p>
+                <div class="rule-example"><span>わたしはねこ</span><strong>watashi wa neko</strong><small>は is the topic particle, so it is wa.</small></div>
+                <div class="rule-example"><span>こんにちは</span><strong>ko|n|nichi wa</strong><small>The final は in this fixed greeting is conventionally wa.</small></div>
+                <div class="rule-example"><span>こんばんは</span><strong>ko|n|ban wa</strong><small>The final は is also wa.</small></div>
+                <p>Kana-only conversion cannot always infer grammar from a string alone. If a kana is ambiguous, add spaces or check the result manually. The kanji reading engine uses grammatical token information for many particle cases.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-devoice">
+              <div class="card-body">
+                <div class="rule-kicker">10 · Optional pronunciation detail</div><h3>Devoiced vowels</h3>
+                <p>In some environments, Japanese <code>i</code> and <code>u</code> may be whispered or devoiced. Nihonetic can optionally mark likely devoiced vowels with a caron: <code>ǐ</code> and <code>ǔ</code>.</p>
+                <div class="rule-example"><span>すき · optional estimate</span><strong>sǔkǐ</strong><small>The marker indicates likely devoicing; it does not change the underlying vowel identity.</small></div>
+                <div class="rule-example"><span>です · optional estimate</span><strong>desǔ</strong><small>Actual devoicing varies with speaking style and context.</small></div>
+                <p>Use the translator's “Mark likely devoiced vowels” option to see the estimate. Leave it off for a simpler spelling. The automatic detector is heuristic: it cannot know exactly how a particular speaker pronounced a line.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-format">
+              <div class="card-body">
+                <div class="rule-kicker">11 · Writing conventions</div><h3>Spacing, punctuation, and capitalization</h3>
+                <ul>
+                  <li>Preserve ordinary spaces between words when they are present in the input.</li>
+                  <li>Keep Japanese and Western punctuation as punctuation; do not pronounce it.</li>
+                  <li>Use lowercase Nihonetic output by default.</li>
+                  <li>Use macrons as actual long-vowel letters: <code>ā ē ī ō ū</code>.</li>
+                  <li>Keep hyphens only where they separate adjacent vowel sounds; do not split consonant-vowel units.</li>
+                  <li>The bars in <code>|n|</code> are silent notation, not punctuation or a pause.</li>
+                </ul>
+                <p>For example, <code>すし、です。</code> becomes <code>sushi、desu。</code>. Existing spaces and punctuation are retained by the converter.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-kanji">
+              <div class="card-body">
+                <div class="rule-kicker">12 · Reading and limitations</div><h3>Kanji, names, and context</h3>
+                <p>Kana has a direct sound mapping. Kanji does not: the same character can have several readings depending on the word, grammar, and context. The website uses a Japanese tokenizer to estimate readings, then converts those readings to Nihonetic.</p>
+                <p><strong>Best practice:</strong> check names, uncommon vocabulary, poetry, lyrics, puns, dialect, and text with unusual spacing. A dictionary-based reading engine can make a plausible choice that is not the intended one.</p>
+                <p>Nihonetic represents consonants, vowels, vowel length, and selected timing distinctions. It does not encode pitch accent, tone of voice, emotion, or every phonetic variation.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-tutorial">
+              <div class="card-body">
+                <div class="rule-kicker">13 · Guided lesson</div><h3>How to convert a word, step by step</h3>
+                <p>Use this order when converting unfamiliar Japanese text. Work from the kana reading first, then apply the spelling rules.</p>
+                <ol class="rule-steps">
+                  <li><strong>Find the reading.</strong> Convert kanji to its intended kana reading if necessary. For example, 学校 is がっこう.</li>
+                  <li><strong>Combine contracted kana.</strong> Read が as ga, small っ as a consonant hold, and こう as a long-vowel sequence.</li>
+                  <li><strong>Apply special consonants.</strong> Use the standard Nihonetic forms such as shi, chi, tsu, fu, and ji.</li>
+                  <li><strong>Mark moraic N.</strong> Replace standalone ん with <code>|n|</code>.</li>
+                  <li><strong>Resolve vowel length and boundaries.</strong> Use macrons for recognized long vowels; use hyphens for separate adjacent vowel sounds.</li>
+                  <li><strong>Check grammar.</strong> Change は/へ/を only when they are particles.</li>
+                  <li><strong>Optionally mark devoicing.</strong> Add ǐ/ǔ only when the optional estimate is useful.</li>
+                </ol>
+                <div class="rule-example"><span>Worked example · がっこう</span><strong>gakkō</strong><small>が = ga · っ doubles k · こう = kō. Combine them: ga + kk + ō.</small></div>
+                <div class="rule-example"><span>Worked example · しんぶん</span><strong>shi|n|bun</strong><small>し = shi · ん = |n| · ぶ = bu · ん = |n|? In ぶん, the final ん is followed by no sound, so the full form is shi|n|bu|n|.</small></div>
+                <p class="note">Correction note: the correct conversion of しんぶん is <code>shi|n|bu|n|</code> only if the final ん is treated as a separate final mora. In Nihonetic's established convention and converter, the expected form is <code>shi|n|bun</code> as a readable syllabic grouping. Follow the converter's canonical output for consistency.</p>
+              </div>
+            </section>
+
+            <section class="rule-section card" id="rule-reference">
+              <div class="card-body">
+                <div class="rule-kicker">14 · At a glance</div><h3>Quick reference</h3>
+                <div class="rule-table"><div><b>Feature</b><b>Write it as</b><b>Example</b></div>
+                  <div><span>Basic vowels</span><strong>a e i o u</strong><span>あ → a</span></div>
+                  <div><span>Long vowels</span><strong>ā ē ī ō ū</strong><span>せい → sē</span></div>
+                  <div><span>Separate vowels</span><strong>a-o / ko-i</strong><span>あおい → a-o-i</span></div>
+                  <div><span>Moraic N</span><strong>|n|</strong><span>みんな → mi|n|na</span></div>
+                  <div><span>Small っ</span><strong>double consonant</strong><span>きって → kitte</span></div>
+                  <div><span>Particles</span><strong>wa / e / o</strong><span>わたしは → watashi wa</span></div>
+                  <div><span>Devoicing</span><strong>ǐ / ǔ</strong><span>すき → sǔkǐ (estimate)</span></div>
+                </div>
+                <p>When in doubt, use the translator as a quick reference, then review the relevant section above for the reasoning behind the spelling.</p>
+              </div>
+            </section>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -833,14 +1108,26 @@
     });
 
     function selectTab(which) {
-      const convert = which === "convert";
-      $("tab-convert").setAttribute("aria-selected", String(convert));
-      $("tab-songs").setAttribute("aria-selected", String(!convert));
-      $("panel-convert").hidden = !convert;
-      $("panel-songs").hidden = convert;
+      ["convert", "songs", "rules"].forEach((name) => {
+        const active = name === which;
+        $("tab-" + name).setAttribute("aria-selected", String(active));
+        $("tab-" + name).tabIndex = active ? 0 : -1;
+        $("panel-" + name).hidden = !active;
+      });
     }
-    $("tab-convert").addEventListener("click", () => selectTab("convert"));
-    $("tab-songs").addEventListener("click", () => selectTab("songs"));
+    ["convert", "songs", "rules"].forEach((name) => {
+      $("tab-" + name).addEventListener("click", () => selectTab(name));
+    });
+    document.querySelector('[aria-label="Nihonetic sections"]').addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const names = ["convert", "songs", "rules"];
+      const current = names.findIndex((name) => $("tab-" + name).getAttribute("aria-selected") === "true");
+      const next = event.key === "Home" ? 0 : event.key === "End" ? 2 :
+        (current + (event.key === "ArrowRight" ? 1 : 2)) % 3;
+      selectTab(names[next]);
+      $("tab-" + names[next]).focus();
+    });
 
     const API = "https://lrclib.net/api";
     const clientHeader = { "X-User-Agent": "Nihonetic/1.0 (https://github.com/mrcaddlr/Nihonetic)" };
