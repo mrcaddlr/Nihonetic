@@ -1,45 +1,40 @@
 # Nihonetic
 
-A lightweight, browser-based converter for the Nihonetic 1.0 romanization system.
+A lightweight, browser-based converter for the Nihonetic 1.0 pronunciation-first romanization system.
 
-**Live app:** Enable GitHub Pages for this repository and publish from the `main` branch, root folder.
+**Live app:** https://mrcaddlr.github.io/Nihonetic/
 
 ## Features
 
-- Convert hiragana and katakana into Nihonetic.
-- Read kanji in mixed Japanese text with Kuroshiro + Kuromoji running in a background Web Worker, then convert the reading into Nihonetic.
-- Process lyric lines progressively so kanji analysis does not block the page.
-- Cache Kuromoji dictionary responses with a service worker and Cache Storage for repeat visits (subject to browser storage limits).
-- Convert common Hepburn-style romaji into Nihonetic.
-- Mark standalone moraic `ん` as `|n|`.
-- Convert long vowels to macrons.
-- Optionally annotate likely devoiced `i` and `u` sounds.
-- Search Japanese songs through LRCLIB and convert available plain or synchronized lyrics.
-- Copy converted text or converted lyrics.
+- Convert hiragana, katakana, and common Hepburn-style romaji directly in the browser.
+- Convert kanji readings with the Kuromoji Japanese morphological tokenizer in a dedicated module worker.
+- Convert mixed kanji/kana lyric lines progressively without blocking the page.
+- Download the Japanese dictionary on demand and cache its compressed files in browser Cache Storage for later visits.
+- Search Japanese songs through LRCLIB and convert plain or synchronized lyrics.
+- Copy converted text and lyrics.
 
 ## Run locally
 
-No build tools, package manager, or server-side runtime are required.
+No build tools or package manager are required. Serve the repository with a local static HTTP server or use GitHub Pages. Opening the page as `file://` is not recommended because browser module workers and cross-origin dictionary requests require a normal web origin.
 
-1. Clone the repository.
-2. Open `index.html` in a modern browser.
-3. For kanji support, allow the browser to load Kuroshiro, Kuromoji, and its dictionary from jsDelivr the first time kanji is converted. The app registers a service worker to cache dictionary files for later visits; browser storage policies may evict cached data.
-4. For song search, use a browser with internet access so the app can call LRCLIB.
+The kana/romaji converter works locally without downloading the kanji dictionary. The first kanji conversion downloads the tokenizer module and its 12 compressed dictionary files from jsDelivr. A working internet connection is needed for this step and for LRCLIB search. Dictionary files are cached when the browser supports Cache Storage; storage may be cleared by browser policies.
 
 ## Deploy with GitHub Pages
 
 1. Open the repository's **Settings → Pages**.
 2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. The workflow in `.github/workflows/deploy.yml` publishes the repository root on every push to `main`; you can also run it manually from the Actions tab.
+3. The workflow in `.github/workflows/deploy.yml` publishes the repository root on every push to `main`; it can also be run manually from the Actions tab.
+
+The deployment workflow checks the inline application script and the worker's module syntax before publishing.
 
 ## LRCLIB
 
 Song search uses the public LRCLIB API:
 
-- Search: `GET https://lrclib.net/api/search?q=...` (returns lyrics text so the app can filter for Japanese-language results)
+- Search: `GET https://lrclib.net/api/search?q=...`
 - Fetch a selected record: `GET https://lrclib.net/api/get/{id}`
 
-The app requests lightweight search results first, then fetches lyrics only after a user selects a track. It sends an `X-User-Agent` client identifier and spaces requests to be considerate of LRCLIB's rate limits.
+Search results are filtered for Japanese kana in their lyrics. The app fetches the full selected record only after a track is chosen and sends an `X-User-Agent` client identifier.
 
 Lyrics are supplied by LRCLIB. Nihonetic is an independent conversion layer and is not affiliated with LRCLIB.
 
@@ -47,14 +42,15 @@ API documentation: https://lrclib.net/docs
 
 ## Conversion notes
 
-- Kana is converted directly where possible.
-- Kanji readings are resolved with Kuroshiro and Kuromoji inside `kanji-worker.js`, keeping dictionary initialization and tokenization off the page's main thread. Lyrics are romanized line by line as readings arrive.
-- `sw.js` caches Kuromoji dictionary responses in Cache Storage. The cache is versioned and reused across visits where browser storage is retained; browsers can clear it under storage pressure or private-browsing policies.
-- Kana-only text bypasses the kanji worker and is converted immediately. Names, unusual readings, and context-sensitive phrases may still need correction.
-- The standalone `ん` marker is written `|n|`.
+- Kana is converted directly using Nihonetic's own mapping rules.
+- Kanji readings are generated by Kuromoji's Japanese tokenizer in `kanji-worker.js`; the worker returns readings as hiragana, then Nihonetic converts them to its romanization.
+- Dictionary files are loaded only when kanji is encountered. They are cached separately from converted lyric text.
+- Repeated lyric readings are cached in memory while the page is open, and converted tracks are cached in session storage for the current tab session.
+- Common names, uncommon readings, dialect, wordplay, and ambiguous phrases may still need correction. Japanese text often omits spaces, and a dictionary tokenizer cannot infer every intended reading from context.
+- The standalone moraic `ん` marker is written `|n|`.
 - Long-vowel normalization follows the Nihonetic 1.0 conventions, including common `ou → ō` and `ei → ē` sequences.
-- Devoicing is optional and heuristic. It is an estimate, not a guarantee of how a particular speaker pronounces a word.
-- Japanese particles such as `は` and `へ` can be ambiguous without grammatical context. The converter handles familiar fixed greetings; other ambiguous cases may need manual correction.
+- Devoicing is optional and heuristic; it is an estimate, not a guarantee of a speaker's pronunciation.
+- Particles such as `は` and `へ` depend on grammar. The kanji tokenizer identifies many particle uses, while kana-only text uses a lightweight direct converter and may require manual correction in ambiguous cases.
 
 ## Project
 
