@@ -463,6 +463,7 @@
       "びゃ":"bya","びゅ":"byu","びょ":"byo",
       "ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo",
       "ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo",
+      "ゔぁ":"va","ゔぃ":"vi","ゔぇ":"ve","ゔぉ":"vo",
       "うぃ":"wi","うぇ":"we","うぉ":"wo","いぇ":"ye",
       "てぃ":"ti","とぅ":"tu","でぃ":"di","どぅ":"du",
       "しぇ":"she","じぇ":"je","ちぇ":"che",
@@ -478,6 +479,11 @@
       return ch;
     }
     function normalizeLongVowels(text) {
+      // Preserve the conventional five-vowel sequence as five distinct
+      // sounds. Otherwise its "ei" and "ou" portions look like long vowels.
+      if (/^[aeiou]{5}$/i.test(text) && new Set(text.toLowerCase()).size === 5) {
+        return Array.from(text.toLowerCase()).join("-");
+      }
       const longVowels = text.replace(/aa|ii|uu|ee|oo|ou|ei/g, (match) => VOWEL_LONG[match] || match);
       // Adjacent vowels that are not a recognized long-vowel sequence are
       // separate morae. Hyphens prevent English-style diphthong readings.
