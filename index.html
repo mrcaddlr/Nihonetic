@@ -560,7 +560,7 @@
 
       // Fixed greetings contain a grammatical particle whose boundary is
       // otherwise lost in continuous romaji.
-      const knownWord = lower.match(/^(shinbun|shimbun)(?=$|[、。！？!?.,\s])/);
+      const knownWord = lower.match(/^(shinbun|shimbun|shi\|n\|bun)(?=$|[、。！？!?.,\s])/);
       if (knownWord) return "shi|n|bun" + romanizeInput(text.slice(knownWord[1].length));
 
       const greeting = lower.match(/^(konnichiwa|konbanwa)(?=$|[、。！？!?.,\s])/);
