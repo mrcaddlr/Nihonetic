@@ -22,6 +22,7 @@ let tokenizerPromise = null;
 let tokenizer = null;
 let messageQueue = Promise.resolve();
 const cancelledIds = new Set();
+const activeRequestIds = new Set();
 const readingCache = new Map();
 const reportedFiles = new Set();
 const nativeFetch = self.fetch.bind(self);
@@ -218,6 +219,13 @@ async function processMessage(message) {
   await getTokenizer();
   const lines = Array.isArray(message.lines) ? message.lines : [];
 
+  if (cancelledIds.has(message.id)) {
+    cancelledIds.delete(message.id);
+    activeRequestIds.delete(message.id);
+    self.postMessage({ type: "cancelled", id: message.id });
+    return;
+  }
+
   for (let index = 0; index < lines.length; index++) {
     if (cancelledIds.has(message.id)) {
       cancelledIds.delete(message.id);
@@ -234,6 +242,8 @@ async function processMessage(message) {
     }
   }
 
+  activeRequestIds.delete(message.id);
+  cancelledIds.delete(message.id);
   self.postMessage({ type: "done", id: message.id });
 }
 
@@ -243,7 +253,7 @@ self.onmessage = (event) => {
   const message = event.data || {};
 
   if (message.type === "cancel") {
-    cancelledIds.add(message.id);
+    if (activeRequestIds.has(message.id)) cancelledIds.add(message.id);
     return;
   }
 
@@ -259,9 +269,12 @@ self.onmessage = (event) => {
 
   if (message.type !== "convert") return;
 
+  activeRequestIds.add(message.id);
   messageQueue = messageQueue
     .then(() => processMessage(message))
     .catch((error) => {
+      activeRequestIds.delete(message.id);
+      cancelledIds.delete(message.id);
       self.postMessage({
         type: "error",
         id: message.id,
