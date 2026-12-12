@@ -14,7 +14,7 @@ The app is organized into three tabs:
 
 ## Nihonetic 1.0: complete rules
 
-Nihonetic is pronunciation-first. It aims to make the sound structure of Japanese easier to read consistently. It uses familiar Latin letters, macrons for long vowels, hyphens for separate adjacent vowel sounds, and vertical bars around the standalone nasal marker `|n|`.
+Nihonetic is pronunciation-first. It aims to make the sound structure of Japanese easier to read consistently. It uses macrons only for repeated identical vowels, preserves the distinct sequences `ei` and `ou`, uses hyphens for other separate adjacent vowel sounds, and marks the standalone nasal mora as `|n|`.
 
 ### 1. Basic vowels
 
@@ -29,9 +29,9 @@ Examples:
 - `お → o`
 - `あいうえお → a-i-u-e-o`
 
-### 2. Long vowels
+### 2. Repeated vowels and macrons
 
-Write a long vowel with a macron: `ā, ē, ī, ō, ū`. The standard input normalizations are:
+Use a macron only when the same vowel letter is repeated. The standard conversions are:
 
 | Input | Nihonetic |
 |---|---|
@@ -40,29 +40,35 @@ Write a long vowel with a macron: `ā, ē, ī, ō, ū`. The standard input norma
 | `uu` | `ū` |
 | `ee` | `ē` |
 | `oo` | `ō` |
-| `ou` | `ō` |
-| `ei` | `ē` |
 
-Examples: `とうきょう → tōkyō`, `せんせい → se|n|sē`, `がっこう → gakkō`.
+The different-letter sequences `ei` and `ou` are not converted into macrons. Keep them written as two letters:
 
-These are Nihonetic's standard conventions. Actual pronunciation and historical spelling can vary by word; the converter follows the listed normalization.
+| Input | Nihonetic |
+|---|---|
+| `ei` | `ei` |
+| `ou` | `ou` |
 
-### 3. Separate adjacent vowels (hiatus)
+Examples: `おかあさん → okāsa|n|`, `おにいさん → onīsa|n|`, `すうがく → sūgaku`, `おねえさん → onēsa|n|`, `おおきい → ōkī`, `せんせい → se|n|sei`, `とうきょう → toukyou`.
 
-When two neighboring vowel sounds belong to separate morae, put a hyphen between them. This prevents them from being read as one English-style diphthong.
+The distinction is intentional: `ee` and `ei` do not share a spelling, and `oo` and `ou` do not share a spelling.
+
+### 3. Vowel boundaries
+
+Keep `ei` and `ou` intact as their own two-letter sequences. Put a hyphen between other neighboring vowel sounds when they belong to separate morae. This prevents them from being read as one English-style diphthong.
 
 - `こい → ko-i`
 - `あおい → a-o-i`
 - `あかい → aka-i` (do not split consonant-vowel units into `a-ka-i`)
-- `こう → kō` (recognized long vowel, not `ko-u`)
+- `こう → kou` (preserve `ou`)
+- `えい → ei` (preserve `ei`)
 
-A standalone string made only of three or more basic vowels is written with a hyphen between every vowel: `aeio → a-e-i-o`, `aeiou → a-e-i-o-u`. This prevents an internal `ei` or `ou` from being treated as a long vowel when the whole input is simply a vowel sequence.
+For standalone vowel strings, preserve `ei` and `ou` while separating other adjacent vowels: `aeio → a-ei-o`, `aeiou → a-ei-ou`.
 
 ### 4. Moraic N
 
 The kana `ん` is represented with the marker `|n|` in the established Nihonetic examples. The vertical bars are silent boundary markers, not pauses or glottal stops.
 
-Examples: `しんぶん → shi|n|bun`, `みんな → mi|n|na`, `かんい → ka|n|i`, `しんよう → shi|n|yō`, `ほん → ho|n|`, `にほん → niho|n|`.
+Examples: `しんぶん → shi|n|bun`, `みんな → mi|n|na`, `かんい → ka|n|i`, `しんよう → shi|n|you`, `ほん → ho|n|`, `にほん → niho|n|`.
 
 When entering ambiguous romaji, an apostrophe can clarify the boundary (for example, `kan'i`); Nihonetic output uses bars: `ka|n|i`.
 
@@ -70,7 +76,7 @@ When entering ambiguous romaji, an apostrophe can clarify the boundary (for exam
 
 Small `っ` marks a brief consonant hold. Double the first consonant of the following sound; do not pronounce it as a separate “tsu”.
 
-- `がっこう → gakkō`
+- `がっこう → gakkou`
 - `きって → kitte`
 - `ちょっと → chotto`
 - `まっちゃ → matcha` (`ch` becomes `tch`)
@@ -150,17 +156,17 @@ Use this order when converting unfamiliar text:
 2. **Combine contracted kana.** Read small ゃ/ゅ/ょ together with the preceding kana: ちょ is `cho`.
 3. **Apply consonant spellings.** Use `shi, chi, tsu, fu, ji` where appropriate.
 4. **Mark moraic N.** Apply `|n|` to the standalone nasal mora.
-5. **Handle small っ.** Double the following consonant: `がっこう → gakkō`.
-6. **Resolve vowel length.** Convert recognized long sequences such as `ou → ō` and `ei → ē`.
+5. **Handle small っ.** Double the following consonant: `がっこう → gakkou`.
+6. **Resolve vowel spelling.** Convert repeated identical vowels into macrons; preserve `ei` and `ou` as written.
 7. **Separate vowel sounds.** Use hyphens for separate adjacent vowels: `こい → ko-i`.
 8. **Check grammar.** Change は/へ/を only when they are particles.
 9. **Optionally mark devoicing.** Use `ǐ/ǔ` as an estimate, not a certainty.
 
 Worked examples:
 
-- `がっこう → gakkō`: ga + doubled k + ō.
+- `がっこう → gakkou`: ga + doubled k + ō.
 - `こい → ko-i`: two separate vowel sounds.
-- `せんせい → se|n|sē`: se + moraic N + long ē.
+- `せんせい → se|n|sei`: se + moraic N + the preserved `ei` sequence.
 - `こんにちは → ko|n|nichi wa`: moraic N plus the fixed greeting spelling.
 - `あおい → a-o-i`: each vowel is a separate sound.
 

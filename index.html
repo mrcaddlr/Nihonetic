@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f1e8">
-  <meta name="nihonetic-build" content="2026-12-04-nihonetic-pastel-3">
+  <meta name="nihonetic-build" content="2026-12-12-nihonetic-vowel-pairs-1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -129,7 +129,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
         </div>
         <div class="rule-intro card">
           <div class="card-body">
-            <p><strong>Nihonetic is a pronunciation-first romanization system.</strong> Its goal is to make Japanese sound structure easier to read consistently. It uses familiar Latin letters, macrons for long vowels, hyphens to separate vowel sounds, and vertical bars to mark the independent mora <code>|n|</code>.</p>
+            <p><strong>Nihonetic is a pronunciation-first romanization system.</strong> Its goal is to make Japanese sound structure easier to read consistently. It uses macrons for repeated identical vowels, preserves the distinct sequences <code>ei</code> and <code>ou</code>, uses hyphens for other separate vowel sounds, and marks the independent mora with <code>|n|</code>.</p>
             <p class="note">The rules below define the written convention. Actual pronunciation can vary by speaker, dialect, speed, and context. When a rule describes a sound distinction, follow the Japanese pronunciation rather than English spelling habits.</p>
           </div>
         </div>
@@ -161,7 +161,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
                 <div class="rule-kicker">01 · Foundation</div><h3>What Nihonetic is trying to do</h3>
                 <p>Ordinary romanization can hide where one Japanese sound ends and another begins. Nihonetic makes a few boundaries visible while keeping the spelling compact.</p>
                 <div class="rule-example"><span>Japanese</span><code>こい</code><span>Nihonetic</span><strong>ko-i</strong><small>The hyphen tells you to pronounce two separate vowel sounds.</small></div>
-                <p><strong>Three visual signals:</strong> macrons (ā ē ī ō ū) mark length; hyphens mark separate adjacent vowel sounds; bars in <code>|n|</code> identify the standalone nasal mora. The bars are not spoken.</p>
+                <p><strong>Three visual signals:</strong> macrons (ā ē ī ō ū) represent repeated identical vowels; <code>ei</code> and <code>ou</code> keep their own spellings; hyphens mark other separate adjacent vowel sounds; bars in <code>|n|</code> identify the standalone nasal mora. The bars are not spoken.</p>
               </div>
             </section>
 
@@ -181,42 +181,41 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
               </div>
             </section>
 
-            <section class="rule-section card" id="rule-long">
+                        <section class="rule-section card" id="rule-long">
               <div class="card-body">
-                <div class="rule-kicker">03 · Length</div><h3>Long vowels use macrons</h3>
-                <p>A long vowel is held for roughly twice the timing of a short vowel. Write it with a macron over the vowel instead of repeating the letter.</p>
+                <div class="rule-kicker">03 · Vowel spelling</div><h3>Macrons for repeated vowels only</h3>
+                <p>When the same vowel is written twice in a row, combine the repeated letters into one macron. This marks the held vowel without confusing it with a different two-letter vowel sequence.</p>
                 <div class="rule-table"><div><b>Input sequence</b><b>Output</b><b>Example</b></div>
-                  <div><code>aa</code><strong>ā</strong><span>おかあさん → okāsan</span></div>
-                  <div><code>ii</code><strong>ī</strong><span>おにいさん → onīsan</span></div>
+                  <div><code>aa</code><strong>ā</strong><span>おかあさん → okāsa|n|</span></div>
+                  <div><code>ii</code><strong>ī</strong><span>おにいさん → onīsa|n|</span></div>
                   <div><code>uu</code><strong>ū</strong><span>すうがく → sūgaku</span></div>
-                  <div><code>ee</code><strong>ē</strong><span>おねえさん → onēsan</span></div>
+                  <div><code>ee</code><strong>ē</strong><span>おねえさん → onēsa|n|</span></div>
                   <div><code>oo</code><strong>ō</strong><span>おおきい → ōkī</span></div>
-                  <div><code>ou</code><strong>ō</strong><span>とうきょう → tōkyō</span></div>
-                  <div><code>ei</code><strong>ē</strong><span>せんせい → sensē</span></div>
+                  <div><code>ei</code><strong>ei</strong><span>せんせい → se|n|sei</span></div>
+                  <div><code>ou</code><strong>ou</strong><span>とうきょう → toukyou</span></div>
                 </div>
-                <p><strong>Important:</strong> <code>ei → ē</code> and <code>ou → ō</code> are Nihonetic's standard normalization conventions. In real words, historical spelling and actual pronunciation do not always line up perfectly; the converter follows this consistent convention.</p>
-                <p><strong>How to apply it:</strong> when a recognized long-vowel sequence occurs, combine it into one macronized vowel. Do not insert a hyphen inside it.</p>
-                <div class="rule-example"><span>せんせい</span><strong>se|n|sē</strong><small>せ = se, ん = |n|, せい = sē.</small></div>
+                <p><strong>Important:</strong> <code>ei</code> is not rewritten as <code>ē</code>, and <code>ou</code> is not rewritten as <code>ō</code>. They remain distinct two-letter spellings. The macron is reserved for repeated identical vowels: <code>ee → ē</code> and <code>oo → ō</code>.</p>
+                <div class="rule-example"><span>せんせい</span><strong>se|n|sei</strong><small>せ = se, ん = |n|, and せい stays sei.</small></div>
               </div>
             </section>
 
             <section class="rule-section card" id="rule-hiatus">
               <div class="card-body">
-                <div class="rule-kicker">04 · Vowel boundaries</div><h3>Separate adjacent vowel sounds</h3>
-                <p>When neighboring vowels belong to separate morae, put a hyphen between them. This tells the reader not to blend them into one English-style diphthong.</p>
+                <div class="rule-kicker">04 · Vowel boundaries</div><h3>Preserve vowel pairs and mark other boundaries</h3>
+                <p>Nihonetic keeps the spellings <code>ei</code> and <code>ou</code> intact. Other adjacent vowel sounds that are separate morae use a hyphen, so readers can see where one sound ends and the next begins.</p>
                 <div class="rule-table"><div><b>Japanese</b><b>Nihonetic</b><b>Why</b></div>
                   <div><code>こい</code><strong>ko-i</strong><span>o + i are separate morae</span></div>
-                  <div><code>あおい</code><strong>a-o-i</strong><span>three separate vowel morae</span></div>
+                  <div><code>あおい</code><strong>a-o-i</strong><span>each boundary is shown</span></div>
                   <div><code>あかい</code><strong>aka-i</strong><span>the k belongs with a; final a + i separate</span></div>
-                  <div><code>こう</code><strong>kō</strong><span>recognized long vowel, not a hiatus</span></div>
-                  <div><code>えい</code><strong>ē</strong><span>recognized long-vowel convention</span></div>
+                  <div><code>こう</code><strong>kou</strong><span>ou is preserved as a two-letter sequence</span></div>
+                  <div><code>えい</code><strong>ei</strong><span>ei is preserved as a two-letter sequence</span></div>
                 </div>
-                <p><strong>Standalone vowel strings:</strong> a sequence made only of three or more basic vowels is written with a hyphen between every vowel. For example, <code>aeio → a-e-i-o</code> and <code>aeiou → a-e-i-o-u</code>. This prevents an internal <code>ei</code> or <code>ou</code> from being mistaken for a long vowel when the whole input is simply a vowel sequence.</p>
-                <p><strong>How to apply it:</strong> first check whether the pair is a recognized long-vowel spelling. If it is, use a macron. If the sounds are separate, use a hyphen. Never insert a hyphen between a consonant and its vowel: <code>akai → aka-i</code>, not <code>a-ka-i</code>.</p>
+                <p><strong>Standalone vowel strings:</strong> keep <code>ei</code> and <code>ou</code> together, while hyphenating other adjacent vowels. For example, <code>aeio → a-ei-o</code> and <code>aeiou → a-ei-ou</code>.</p>
+                <p><strong>How to apply it:</strong> first compress repeated identical pairs (<code>aa, ii, uu, ee, oo</code>) into macrons. Keep <code>ei</code> and <code>ou</code> unchanged. Use hyphens for other separate adjacent vowel sounds. Never insert a hyphen between a consonant and its vowel: <code>akai → aka-i</code>, not <code>a-ka-i</code>.</p>
               </div>
             </section>
 
-            <section class="rule-section card" id="rule-consonants">
+<section class="rule-section card" id="rule-consonants">
               <div class="card-body">
                 <div class="rule-kicker">05 · Consonants</div><h3>Standard consonant spellings</h3>
                 <p>Most consonants use familiar Hepburn-style spellings. These special forms are fixed so that the same kana always has the same Nihonetic spelling.</p>
@@ -258,7 +257,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
                   <div><code>しんぶん</code><strong>shi|n|bun</strong><span>shi · n · bun</span></div>
                   <div><code>みんな</code><strong>mi|n|na</strong><span>mi · n · na</span></div>
                   <div><code>かんい</code><strong>ka|n|i</strong><span>n stays separate before i</span></div>
-                  <div><code>しんよう</code><strong>shi|n|yō</strong><span>n stays separate before y</span></div>
+                  <div><code>しんよう</code><strong>shi|n|you</strong><span>n stays separate before y</span></div>
                   <div><code>ほん</code><strong>ho|n|</strong><span>word-final n</span></div>
                   <div><code>にほん</code><strong>niho|n|</strong><span>word-final n after ho</span></div>
                 </div>
@@ -272,7 +271,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
                 <div class="rule-kicker">08 · Consonant timing</div><h3>Small っ and doubled consonants</h3>
                 <p>Small <code>っ</code> marks a brief hold before the next consonant. Represent it by doubling the first consonant of the following sound. It is not an extra vowel or a separate “tsu” syllable.</p>
                 <div class="rule-table"><div><b>Japanese</b><b>Nihonetic</b><b>What doubles</b></div>
-                  <div><code>がっこう</code><strong>gakkō</strong><span>k → kk; こう → kō</span></div>
+                  <div><code>がっこう</code><strong>gakkou</strong><span>k → kk; こう → kō</span></div>
                   <div><code>きって</code><strong>kitte</strong><span>t → tt</span></div>
                   <div><code>ちょっと</code><strong>chotto</strong><span>t → tt</span></div>
                   <div><code>まっちゃ</code><strong>matcha</strong><span>ch → tch</span></div>
@@ -343,12 +342,12 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
                   <li><strong>Combine contracted kana.</strong> Read が as ga, small っ as a consonant hold, and こう as a long-vowel sequence.</li>
                   <li><strong>Apply special consonants.</strong> Use the standard Nihonetic forms such as shi, chi, tsu, fu, and ji.</li>
                   <li><strong>Mark moraic N.</strong> Replace standalone ん with <code>|n|</code>.</li>
-                  <li><strong>Resolve vowel length and boundaries.</strong> Use macrons for recognized long vowels; use hyphens for separate adjacent vowel sounds.</li>
+                  <li><strong>Resolve vowel spelling and boundaries.</strong> Use macrons only for repeated identical vowels; preserve <code>ei</code> and <code>ou</code>; hyphenate other separate adjacent vowel sounds.</li>
                   <li><strong>Check grammar.</strong> Change は/へ/を only when they are particles.</li>
                   <li><strong>Optionally mark devoicing.</strong> Add ǐ/ǔ only when the optional estimate is useful.</li>
                 </ol>
-                <div class="rule-example"><span>Worked example · がっこう</span><strong>gakkō</strong><small>が = ga · っ doubles k · こう = kō. Combine them: ga + kk + ō.</small></div>
-                <div class="rule-example"><span>Worked example · しんよう</span><strong>shi|n|yō</strong><small>し = shi · ん = |n| · よう = yō. The marker keeps the nasal mora distinct before the y-sound.</small></div>
+                <div class="rule-example"><span>Worked example · がっこう</span><strong>gakkou</strong><small>が = ga · っ doubles k · こう = kou. Combine them: ga + kk + ou.</small></div>
+                <div class="rule-example"><span>Worked example · しんよう</span><strong>shi|n|you</strong><small>し = shi · ん = |n| · よう = yō. The marker keeps the nasal mora distinct before the y-sound.</small></div>
               </div>
             </section>
 
@@ -357,7 +356,8 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
                 <div class="rule-kicker">14 · At a glance</div><h3>Quick reference</h3>
                 <div class="rule-table"><div><b>Feature</b><b>Write it as</b><b>Example</b></div>
                   <div><span>Basic vowels</span><strong>a e i o u</strong><span>あ → a</span></div>
-                  <div><span>Long vowels</span><strong>ā ē ī ō ū</strong><span>せい → sē</span></div>
+                  <div><span>Repeated vowels</span><strong>ā ē ī ō ū</strong><span>おおきい → ōkī</span></div>
+                  <div><span>Preserved pairs</span><strong>ei / ou</strong><span>せんせい → se|n|sei</span></div>
                   <div><span>Separate vowels</span><strong>a-o / ko-i</strong><span>あおい → a-o-i</span></div>
                   <div><span>Moraic N</span><strong>|n|</strong><span>みんな → mi|n|na</span></div>
                   <div><span>Small っ</span><strong>double consonant</strong><span>きって → kitte</span></div>
@@ -382,7 +382,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
     "use strict";
 
     const $ = (id) => document.getElementById(id);
-    const VOWEL_LONG = { aa: "ā", ii: "ī", uu: "ū", ee: "ē", oo: "ō", ou: "ō", ei: "ē" };
+    const VOWEL_LONG = { aa: "ā", ii: "ī", uu: "ū", ee: "ē", oo: "ō" };
     const kana = {
       "あ":"a","い":"i","う":"u","え":"e","お":"o",
       "か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
@@ -432,15 +432,14 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
       return ch;
     }
     function normalizeLongVowels(text) {
-      // A standalone sequence of three or more vowels represents separate
-      // vowel sounds, not embedded long-vowel spellings such as "ei" or "ou".
-      if (/^[aeiou]{3,}$/i.test(text)) {
-        return Array.from(text.toLowerCase()).join("-");
-      }
-      const longVowels = text.replace(/aa|ii|uu|ee|oo|ou|ei/g, (match) => VOWEL_LONG[match] || match);
-      // Adjacent vowels that are not a recognized long-vowel sequence are
-      // separate morae. Hyphens prevent English-style diphthong readings.
-      return longVowels.replace(/([aeiouāēīōū])(?=[aeiouāēīōū])/g, "$1-");
+      // Only repeated identical vowels collapse into macrons. The distinct
+      // spellings "ei" and "ou" must remain visible throughout conversion.
+      const normalized = text.replace(/aa|ii|uu|ee|oo/g, (match) => VOWEL_LONG[match]);
+      // Preserve ei/ou as written pairs; separate other adjacent vowel sounds.
+      return normalized.replace(/([aeiouāēīōū])(?=[aeiouāēīōū])/g, (vowel, _capture, offset, source) => {
+        const pair = source.slice(offset, offset + 2);
+        return pair === "ei" || pair === "ou" ? vowel : vowel + "-";
+      });
     }
     function kanaToNihonetic(text) {
       const normalized = Array.from(text).map(toHiraganaChar).join("");
@@ -947,7 +946,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:17px 0 27px;b
       return renderPartial();
     }
 
-    const lyricCacheKey = "nihonetic-lyrics-v5-";
+    const lyricCacheKey = "nihonetic-lyrics-v6-";
     let activeTrackRequest = 0;
     async function loadTrack(id) {
       const requestId = ++activeTrackRequest;
